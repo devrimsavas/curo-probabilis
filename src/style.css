@@ -1,0 +1,84 @@
+@font-face { font-family: B; src: url(@fontsource/unifrakturmaguntia/files/unifrakturmaguntia-latin-400-normal.woff2) }
+@font-face { font-family: S; src: url(@fontsource/im-fell-english-sc/files/im-fell-english-sc-latin-400-normal.woff2) }
+@font-face { font-family: M; src: url(@fontsource/meddon/files/meddon-latin-400-normal.woff2) }
+@font-face { font-family: Q; src: url(@fontsource/mrs-saint-delafield/files/mrs-saint-delafield-latin-400-normal.woff2) }
+* { box-sizing: border-box; margin: 0 }
+html, body { height: 100%; overflow: hidden; background: #120c08; touch-action: manipulation }
+body { font: 27px/1.24 "IM Fell English", Georgia, serif; color: #1d120a; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; touch-action: manipulation }
+button:disabled { cursor: default }
+button:focus-visible { outline: 4px solid #1b3f9a; outline-offset: 3px; border-radius: 12px }
+#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0 }
+.red { color: #b3130c } .blue { color: #1b3f9a }
+
+.book { position: absolute; left: 40px; top: 35px; width: 1420px; height: 930px; display: flex; background: #e6cf9c; box-shadow: 0 0 0 7px #3b2110, 0 20px 60px #000 }
+.page { position: relative; width: 710px; height: 930px; padding: 44px 58px; background-size: 100% 100% }
+.page.l { background-image: url(/art/page-l.webp) } .page.r { background-image: url(/art/page-r.webp) }
+.wide { background-image: url(/art/page-title.webp); background-size: 100% 100% }
+h1 { font: 50px/1 B; text-align: center; margin: 4px 0 0 } h2 { font: italic 25px/1.2 "IM Fell English", serif; color: #b3130c; text-align: center; margin: 4px 0 0 }
+.rule { border-top: 3px double #24180f; margin: 10px 0 }
+.s { fill: none; stroke: #1d120a; stroke-width: 5.5; stroke-linejoin: round; stroke-linecap: round; flex: none }
+img { display: block; height: auto; -webkit-user-drag: none } .who, .emb { margin: 0 auto }
+.hand { font: 45px/1.2 Q; color: #a3120c; -webkit-text-stroke: .7px #a3120c; white-space: nowrap }
+.ln { position: absolute; left: 0; bottom: -5px; width: 100%; height: 12px }
+
+.two { display: flex; gap: 10px; margin: 14px -4px 0 } .one { padding: 0 145px }
+.rib { flex: 1; min-width: 0; transition: transform .15s } .rib svg { display: block; width: 100%; overflow: visible } .rib:disabled { opacity: .4; filter: grayscale(1) }
+
+/* title */
+.mini { position: absolute; left: 24px; top: 22px }
+.tmenu { position: absolute; left: 938px; top: 48px; width: 462px; text-align: center }
+.name { font-size: 102px; line-height: 1.06; white-space: nowrap } .orn { display: block; width: 100%; overflow: visible; margin: 8px 0 }
+.sub { font-size: 29px; line-height: 1.2; text-align: center } .tmenu .sub { margin: 8px 20px 26px } .stack .rib { display: block; width: 340px; margin: 0 auto 8px }
+.small { display: flex; justify-content: center; gap: 36px; font-size: 31px; margin-top: 16px } .small button { padding: 8px 4px } .quote { transform: rotate(-3deg); margin-top: 24px }
+.tmenu .about { text-align: left; padding: 6px 18px 0; font-size: 28px } .tmenu .about p { margin-bottom: 14px } .tmenu .about .fine { font-size: 23px }
+
+/* the caller and the notebook */
+.say { font-size: 27px; line-height: 1.2; border-top: 3px double #24180f; padding-top: 10px; margin-top: 2px }
+.my { font: 19.5px/38px M; color: #14275f; background: repeating-linear-gradient(#0000 0 36.6px, #24180f33 36.6px 38px); min-height: 76px } .my u { text-decoration-thickness: 1.5px; text-underline-offset: 6px }
+.askhead { display: flex; justify-content: space-between; align-items: center } .askhead h1 { font-size: 36px; margin: 0 } .candle { width: 28px; height: 56px; margin-left: 10px }
+.flame { transform-origin: 15px 24px; animation: flick 1.7s ease-in-out infinite alternate }
+.ask { position: relative; display: flex; gap: 14px; align-items: center; width: 100%; height: 56px; font-size: 30px } .ask b { font-size: 34px } .ask span { position: relative } .used { opacity: .75 } .used span { color: #1d120a99 } .ask:disabled:not(.used) { opacity: .5 }
+.strike { position: absolute; left: -2%; top: 4px; width: 104%; height: 30px }
+
+/* the marked man */
+.manbox { position: relative; width: 580px; margin: 0 auto } .manbox img { width: 100% !important } .spot { position: absolute; border-radius: 50% !important }
+.heartnote { text-align: center; transform: rotate(-2.5deg); font-size: 40px; margin-top: -12px }
+.ch { position: relative; display: flex; align-items: center; gap: 16px; height: 77px; width: 100% } .mk { width: 48px; height: 48px; flex: none; overflow: visible } .t { flex: 1 } .t b { display: block; font: 32px/1.05 B } .t i { font-size: 22px } .ch em { font-style: normal; font-size: 22px; line-height: 1.1; width: 150px; text-align: right }
+.on b { color: #b3130c; font-size: 37px } .on em { color: #b3130c; font-weight: bold }
+.whisper { height: 34px; margin-top: 10px; text-align: center; font-style: italic; font-size: 25px }
+
+/* the chapter */
+.liber.book .page.r, .causae.book .page { padding-top: 58px } .dc { float: left; width: 118px; height: 118px; margin: 5px 14px 2px 0 }
+.lib p { margin-bottom: 13px; text-align: justify; font-size: 28px } .q { display: flex; gap: 20px; align-items: flex-start; margin: 17px 0 } .q .s { margin-top: 8px } .q p { font-size: 27px }
+.rem { width: 100%; border-collapse: collapse } .rem td { padding: 12px 4px; border-bottom: 2px solid #24180f55 } .rem .s { display: inline-block; vertical-align: middle } .rem td:first-child { border-right: 3px double #24180f; width: 74px } .rem td:nth-child(2) { padding-left: 18px } .rem i { font-size: 23px } .e { white-space: nowrap } .e b { font: 34px S; color: #b3130c; margin-left: 8px; vertical-align: middle } .pl { font-size: 40px }
+.salt { margin: 14px 0 0; align-items: center } .salt .s { margin: 0 } .lover { font-size: 40px; transform: rotate(-3deg); margin: 22px 0 0 6px }
+
+/* the cauldron and the shelf */
+.potbox { position: relative; width: 548px; margin: 0 auto } .brew { position: absolute; left: 2.38%; top: 2.1%; width: 95.24% }
+.smell { text-wrap: balance; text-align: center; font-style: italic; font-size: 26px; padding: 0 30px }
+.jars { display: flex; margin: 0 -6px -4px } .jar { width: 25%; transition: transform .12s } .jar img { width: 100% !important } .jar:disabled { opacity: .35; filter: grayscale(1) } .jar:not(:disabled):active { transform: scale(.92) }
+.plank { display: block; width: calc(100% + 12px); height: 24px; margin: 0 -6px } .names { display: flex; margin: 2px -6px 6px; font-size: 25px; line-height: 1.1; text-align: center } .names div { width: 25%; height: 52px } .tally { display: block; margin: 4px auto 0 } .none { display: block; font: italic 20px/1.2 "IM Fell English" }
+.bub { animation: bub 1.6s ease-in-out infinite } .b1 { animation-delay: .5s } .b2 { animation-delay: .9s } .b3 { animation-delay: .2s } .b4 { animation-delay: 1.2s } .steam { animation: steam 3.4s ease-in-out infinite alternate } .s1 { animation-delay: -1.2s } .s2 { animation-delay: -2.3s } .ring { animation: ring .7s ease-out }
+.dare { font-size: 29px; margin: 14px 0 }
+
+/* morning */
+.news { margin: 8px 0; align-items: center } .mark { font: 34px/1 "DejaVu Sans", "Segoe UI Symbol", sans-serif; width: 36px; flex: none; text-align: center } .news em { font-style: normal; font-weight: bold; white-space: nowrap; color: #b3130c } .page > .sub { margin-top: 8px; font-size: 26px }
+.buy { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; height: 70px; font-size: 30px } .buy span { flex: 1 } .buy em { font-style: normal; width: 92px; text-align: right; color: #b3130c } .buy i { font-size: 22px } .buy .tally { margin: 0 } .buy:disabled { opacity: .5 }
+.tale { position: relative; display: flex; align-items: center; height: 82px; gap: 12px } .tale b { font: 30px B; width: 200px } .tale i { flex: 1; font-size: 23px } .tale em { font-style: normal; font-size: 23px; width: 150px; text-align: right } .rank { font-size: 58px; margin: 26px 0 }
+
+/* foot of the page: where am I, what have I got */
+nav, .hud { position: absolute; bottom: 16px; width: 500px; height: 44px; display: flex; justify-content: center; align-items: center; gap: 26px; font-size: 29px; background: radial-gradient(#e6cf9c 62%, #e6cf9c00 72%) } nav { left: 105px } .hud { right: 105px; gap: 22px; font-size: 26px }
+nav button, .hud button { padding: 6px; font-style: italic; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px } .here { color: #b3130c; text-decoration-thickness: 3px !important } .leaf { display: none }
+
+/* an upright phone: one page, and the controls below it on the dark table */
+.one .book { left: 20px; width: 710px } .one .side-l .r, .one .side-r .l { display: none }
+.one nav, .one .hud { background: none; color: #f0ddb0; left: 0; right: auto; width: 710px; height: 60px; font-size: 32px; bottom: -156px; gap: 40px } .one .hud { bottom: -210px; font-size: 27px } .one .here { color: #ffc531 }
+.one .leaf { display: block; position: absolute; bottom: -92px; left: 205px; width: 300px; text-align: center; background: #b3130c; color: #f6e6c0; font: 34px/62px B; border-radius: 48% 52% 46% 54% / 60% 48% 52% 40%; box-shadow: 0 0 0 4px #1d120a, 0 0 0 7px #e0a100 }
+.one .wide { height: 1060px } .one .mini { width: 690px !important; left: 10px; top: 104px } .one .tmenu { position: static; width: 100%; padding-top: 24px } .one .name { font-size: 72px } .one .name br, .one .orn, .one .tmenu .sub, .one .quote { display: none } .one .stack { position: absolute; top: 778px; left: 10px; right: 10px; display: flex } .one .small { position: absolute; top: 916px; width: 100%; font-size: 36px } .one .tmenu .about { position: absolute; top: 100px; left: 30px; right: 30px; background: #e6cf9c; padding: 24px; height: 780px; font-size: 38px; z-index: 1 } .one .tmenu .about .fine { font-size: 30px }
+
+.turn .page > * { animation: ink .35s ease-out }
+@media (hover: hover) { .rib:not(:disabled):hover, .jar:not(:disabled):hover { transform: translateY(-4px) } .ask:not(:disabled):hover, .ch:hover, .buy:not(:disabled):hover, .small button:hover, nav button:hover { color: #b3130c } .spot:hover { box-shadow: 0 0 0 5px #b3130c } }
+@keyframes ink { from { opacity: 0 } } @keyframes flick { from { transform: scale(.92, 1.05) rotate(-3deg) } to { transform: scale(1.05, .93) rotate(4deg) } } @keyframes bub { 50% { transform: translateY(-5px) } } @keyframes steam { from { transform: translate(-5px, 6px) } to { transform: translate(6px, -8px) } } @keyframes ring { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+.one .wide.about .mini { display: none } .one .tmenu .about { background: none }

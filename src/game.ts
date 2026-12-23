@@ -1,0 +1,114 @@
+import { ANSWERS, HEART, LETTER, PEOPLE, RANK, voice, type Person } from './texts';
+
+export const CAUSES = ['fire', 'water', 'air', 'venus'] as const;
+export const ITEMS = ['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'] as const;
+export const QUESTIONS = ['drink', 'sleep', 'look', 'quarrel'] as const;
+export type Cause = (typeof CAUSES)[number];
+export type Item = (typeof ITEMS)[number];
+export type Question = (typeof QUESTIONS)[number];
+export type Pot = Partial<Record<Item, number>>;
+export type View = 'title' | 'about' | 'door' | 'man' | 'liber' | 'causae' | 'pot' | 'bottle' | 'morning' | 'end';
+export type Outcome = 'cured' | 'weak' | 'dry' | 'wrong' | 'mud' | 'sent';
+
+/** The remedies of De Dolore Capitis. The aged need one salt more. */
+export const REMEDY: Record<Cause, Pot> = {
+  fire: { willow: 2, vinegar: 1 }, water: { garlic: 3, pepper: 1 }, air: { honey: 1, snow: 4 }, venus: { honey: 2, thyme: 3 },
+};
+export const PRICE: Record<Item, number> = { honey: 2, snow: 1, willow: 1, vinegar: 1, garlic: 1, pepper: 2, thyme: 1, salt: 1 };
+export const FEE = 4, POT_MAX = 10, CANDLES = 3;
+/** Callers on each evening. */
+export const EVENINGS = [1, 1, 2, 2, 2];
+
+export interface Case { person: string; cause: Cause; asked: Question[]; pick: number; given?: Pot; outcome?: Outcome; gold?: number }
+export interface State {
+  view: View; day: number; turn: number; gold: number; fame: number; stock: Record<Item, number>; pot: Pot; last?: Item;
+  cases: Case[]; heart: number; spent: number;
+}
+
+const shuffle = <T>(a: readonly T[], rnd: () => number): T[] => {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+  return b;
+};
+export const sum = (p: Pot) => ITEMS.reduce((n, k) => n + (p[k] ?? 0), 0);
+const same = (a: Pot, b: Pot) => ITEMS.every(k => (a[k] ?? 0) === (b[k] ?? 0));
+const kinds = (p: Pot) => ITEMS.filter(k => k !== 'salt' && p[k]).join();
+const unsalted = (p: Pot): Pot => ({ ...p, salt: 0 });
+
+/** Which remedy of the book lies in the pot, whatever salt was added. */
+export const remedyIn = (p: Pot): Cause | undefined => CAUSES.find(c => same(REMEDY[c], unsalted(p)));
+
+export function judge(cause: Cause, old: boolean, p: Pot): Outcome {
+  const exact = remedyIn(p), salt = p.salt ?? 0;
+  if (exact === cause) return old && salt === 0 ? 'dry' : salt === (old ? 1 : 0) ? 'cured' : 'weak';
+  if (exact) return 'wrong';
+  return kinds(p) === kinds(REMEDY[cause]) ? 'weak' : 'mud';
+}
+
+/** What the raven's news is worth: gold and name. */
+export const REWARD: Record<Outcome, [gold: number, fame: number]> = {
+  cured: [5, 1], weak: [1, 0], dry: [1, 0], wrong: [0, -1], mud: [-FEE, -1], sent: [0, 0],
+};
+
+export class Game {
+  s: State;
+  constructor(private rnd: () => number = Math.random, saved?: State) { this.s = saved ?? this.fresh(); }
+
+  private fresh(): State {
+    // Marthe opens the game; the aged come only when the salt rule matters, from the third evening
+    const young = shuffle(PEOPLE.filter(p => !p.old && p.id !== 'marthe'), this.rnd), old = PEOPLE.filter(p => p.old);
+    const order = ['marthe', young[0].id, ...shuffle([...young.slice(1), ...old], this.rnd).map(p => p.id)];
+    const causes = [...shuffle(CAUSES, this.rnd), ...shuffle(CAUSES, this.rnd)];
+    const cases = order.map((person, i): Case => ({ person, cause: causes[i], asked: [], pick: Math.floor(this.rnd() * 2) }));
+    return { view: 'door', day: 0, turn: 0, gold: 8, fame: 0, pot: {}, cases, heart: 0, spent: 0,
+      stock: { honey: 3, snow: 5, willow: 4, vinegar: 2, garlic: 4, pepper: 2, thyme: 4, salt: 2 } };
+  }
+
+  get case(): Case { return this.s.cases[this.s.turn]; }
+  get person(): Person { return personOf(this.case); }
+  get candles() { return CANDLES - this.case.asked.length; }
+  get rank() { return [...RANK].reverse().find(([n]) => this.s.fame >= n)![1]; }
+  /** First and past-the-last case of an evening. */
+  span(day: number): [number, number] { const a = EVENINGS.slice(0, day).reduce((x, y) => x + y, 0); return [a, a + EVENINGS[day]]; }
+
+  /** The lament: from the third evening on, a sentence that may mislead is mixed in. */
+  lament(): string[] {
+    const p = this.person; return [p.open, ...(this.s.day >= 2 || p.third ? [p.aside] : []), p.clue[this.case.cause], p.close];
+  }
+  answer(q: Question) { const a = ANSWERS[this.case.cause][q]; return voice(a[(this.case.pick + QUESTIONS.indexOf(q)) % a.length], !!this.person.third); }
+  ask(q: Question) { if (this.candles > 0 && !this.case.asked.includes(q)) { this.case.asked.push(q); return true; } return false; }
+
+  add(k: Item) {
+    if (!this.s.stock[k] || sum(this.s.pot) >= POT_MAX) return false;
+    this.s.stock[k]--; this.s.pot[k] = (this.s.pot[k] ?? 0) + 1; this.s.last = k; return true;
+  }
+  pour() { this.s.pot = {}; this.s.last = undefined; }
+  buy(k: Item) { if (this.s.gold < PRICE[k]) return false; this.s.gold -= PRICE[k]; this.s.spent += PRICE[k]; this.s.stock[k]++; return true; }
+
+  /** Hand the bottle over and take the fee. */
+  give() { this.case.given = { ...this.s.pot }; this.s.gold += FEE; this.next(); }
+  /** No bottle, no fee, no blame. */
+  send() { this.case.given = undefined; this.case.outcome = 'sent'; this.next(); }
+
+  private next() {
+    this.pour();   // the next caller finds a clean cauldron
+    this.s.turn++;
+    if (this.s.turn < this.span(this.s.day)[1]) { this.s.view = 'door'; return; }
+    const [a, b] = this.span(this.s.day);
+    for (const c of this.s.cases.slice(a, b)) {
+      c.outcome ??= judge(c.cause, !!personOf(c).old, c.given ?? {});
+      const [g, f] = REWARD[c.outcome], before = this.s.gold;
+      this.s.gold = Math.max(0, before + g); c.gold = this.s.gold - before; this.s.fame += f;
+    }
+    this.s.view = 'morning';
+  }
+  letters() { const [a, b] = this.span(this.s.day); return this.s.cases.slice(a, b); }
+  evening() { if (this.s.day + 1 >= EVENINGS.length) this.s.view = 'end'; else { this.s.day++; this.s.view = 'door'; } }
+  touchHeart() { return HEART[this.s.heart++ % HEART.length]; }
+}
+
+export const personOf = (c: Case) => PEOPLE.find(p => p.id === c.person)!;
+export function letter(c: Case): string {
+  const o = c.outcome!, t = o === 'cured' ? LETTER.cured[c.cause][0] : o === 'wrong' ? LETTER.wrong[remedyIn(c.given!)!] : LETTER[o];
+  return t.replace('{n}', personOf(c).name);
+}
