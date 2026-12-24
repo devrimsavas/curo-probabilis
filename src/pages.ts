@@ -1,6 +1,9 @@
 import SIGNS from './signs.json';
 import { BOOK_IDS, CANDLES, DUES, FROM, TERM, feeOf, ITEMS, LIBRARY, PRICE, QUESTIONS, REMEDY, POT_MAX, letter, pairIn, personOf, remedyIn, sum, type BookId, type Case, type Game, type Item, type Outcome, type Pot, type View } from './game';
 import { CAUSAE, HOW } from './library';
+import { finalPage, palacePage, stonePage, tally as points, wheelPage } from './ending';
+import { score } from './score';
+import { CLUE } from './wheel';
 import { ASK, BANISHED, ITEM, POT, WARNING, voice } from './texts';
 import { tableName } from './table';
 
@@ -32,10 +35,10 @@ const list = (p: Pot) => ITEMS.filter(k => p[k]).map(k => `${ITEM[k].name} ${WOR
 
 export interface Spread { left: string; right: string; wide?: string; nav?: boolean; hud?: boolean }
 
-export function spread(g: Game, note: string, saved: boolean, music: boolean, pick: string): Spread {
+export function spread(g: Game, note: string, saved: boolean, music: boolean, pick: string, best = ''): Spread {
   seed = 1 + g.s.turn * 7 + g.s.day;
   switch (g.s.view) {
-    case 'title': case 'about': return title(g.s.view === 'about', saved, music);
+    case 'title': case 'about': return title(g.s.view === 'about', saved, music, best);
     case 'door': return door(g);
     case 'books': return books(g, pick);
     case 'cases': return cases(g);
@@ -47,14 +50,18 @@ export function spread(g: Game, note: string, saved: boolean, music: boolean, pi
     case 'morning': return morning(g);
     case 'report': return report(g);
     case 'banished': return banished(g);
+    case 'wheel': return wheelPage(g, note);
+    case 'stone': return stonePage();
+    case 'palace': return palacePage(note);
+    case 'final': return finalPage(g);
   }
 }
 
-function title(about: boolean, saved: boolean, music: boolean): Spread {
+function title(about: boolean, saved: boolean, music: boolean, best: string): Spread {
   const small = `<div class="small"><button data-act="music"><b class="red">¶</b> Music ${music ? 'on' : 'off'}</button><button data-act="table"><b class="red">¶</b> ${tableName()}</button><button data-act="guide"><b class="red">¶</b> Guide</button><button data-act="${about ? 'title' : 'about'}"><b class="red">¶</b> ${about ? 'Back' : 'About'}</button></div>`;
   const menu = about
     ? `<div class="about"><p>The sick come at night. Hear them, ask them, and look into a very old book. Then brew, and decide whether you dare to give it.</p><p>In the morning the raven tells you how it went.</p><p><i>For gold, and for good.</i></p><p><button class="again" data-act="teach"><b class="red">¶</b> Teach me the first evening again</button></p><p class="fine">A game by Devrim Savas Yilmaz. The shop never closes, unless the city closes it. Music played on recordings from the free VCSL and VSCO&nbsp;2 libraries. Nothing in this book is medicine.</p></div>${small}`
-    : `<p class="sub"><i>sive Ars Curandi, plus minus</i><br>being the practice of a beaked doctor, his cauldron, and his raven</p><div class="stack">${ribbon('Open the Shop', 'new', 'red', true)}${ribbon('Return to It', 'resume', 'blue', false, !saved)}</div>${small}<div class="hand quote">he cured me, I think</div>`;
+    : `<p class="sub"><i>sive Ars Curandi, plus minus</i><br>being the practice of a beaked doctor, his cauldron, and his raven</p><div class="stack">${ribbon('Open the Shop', 'new', 'red', true)}${ribbon('Return to It', 'resume', 'blue', false, !saved)}</div>${small}${best ? `<p class="crowned">Your best: <b class="red">${best}</b></p>` : '<div class="hand quote">he cured me, I think</div>'}`;
   return { left: '', right: '', wide: `${img('title', 914, 'A beaked doctor offers a bottle to a man with a bandaged head, who holds out a gold coin', 'mini')}
 <div class="tmenu"><h1 class="name"><span class="red">Curo</span> <br><span class="blue">Probabilis</span></h1><svg class="orn" viewBox="0 0 462 44" fill="none" stroke="${INK}" stroke-width="4" aria-hidden="true"><path d="M40 22Q136 8 200 22M262 22Q330 36 422 22"/><circle cx="231" cy="22" r="19"/><path d="M231 3L247 32H215Z" fill="${GOLD}"/></svg>${menu}</div>` };
 }
@@ -89,7 +96,7 @@ function man(g: Game, note: string): Spread {
   // hot places over the picture: its drawing is 600 wide, shown at 592 with a margin of 14
   const spot = (x: number, y: number, r: number, a: string, label: string, inner = '') => `<button class="spot" style="left:${((x * 592 / 600 + 14 - r) / 6.2).toFixed(2)}%;top:${((y * 592 / 600 + 24 - r) / 7.286).toFixed(2)}%;width:${(r * 2 / 6.2).toFixed(2)}%;height:${(r * 2 / 7.286).toFixed(2)}%" data-act="${a}" aria-label="${label}">${inner}</button>`;
   return { nav: true, hud: true,
-    left: `${head('The Marked Man', 'wherein every pain hath its place')}<div class="manbox">${img('man', 620, 'A man drawn in a wheel of signs, a letter at every part of the body')}${spot(300, 140, 62, 'open:A', 'the head')}${PLACES.map(([l, n, , x, y]) => spot(x, y, l !== 'A' && own(l) ? 22 : 26, act(l), n, l !== 'A' && own(l) ? mark(l, true, 'lit') : '')).join('')}${spot(318, 262, 24, 'heart', 'the heart')}</div><div class="hand heartnote">why no letter upon the heart?</div>`,
+    left: `${head('The Marked Man', 'wherein every pain hath its place')}<div class="manbox">${img('man', 620, 'A man drawn in a wheel of signs, a letter at every part of the body')}${spot(300, 140, 62, 'open:A', 'the head')}${PLACES.map(([l, n, , x, y]) => spot(x, y, l !== 'A' && own(l) ? 22 : 26, act(l), n, l !== 'A' && own(l) ? mark(l, true, 'lit') : '')).join('')}${spot(318, 262, g.learned ? 34 : 24, 'heart', 'the heart', g.learned ? '<i class="beat"></i>' : '')}</div><div class="hand heartnote">${g.learned ? 'now touch it.' : 'why no letter upon the heart?'}</div>`,
     right: `${head('Where Does It Hurt?', 'touch the place, and its book will open')}<div class="rule"></div>${PLACES.map(([l, n, e]) => `<button class="ch ${own(l) ? 'on' : ''}" data-act="${act(l)}">${mark(l, own(l))}<span class="t"><b>${n}</b><i>${e}</i></span><em>${own(l) ? 'I own this book' : (g.stall() as string[]).includes(l) ? 'the bookseller has it' : 'not yet found'}</em>${rule()}</button>`).join('')}<p class="whisper" aria-live="polite">${note}</p>` };
 }
 
@@ -164,7 +171,7 @@ function causae(g: Game, note: string): Spread {
   return { nav: true, hud: true,
     left: `${head('Causae', `${t.title}: four are the fountains of this evil`, 46)}<div class="rule"></div>${t.causes.map(c => `<div class="q">${touch(c, sign(c, 66))}<p><b class="red">${CAUSAE[c][0]}</b> ${CAUSAE[c][1]}</p></div>`).join('')}`,
     right: `${head('Remedia', 'let each evil be driven out by its contrary', 46)}<div class="rule"></div><table class="rem">${t.causes.map(c => { const r = Object.entries(REMEDY[c]) as [Item, number][], w = r.length > 2 ? 54 : 68; return `<tr class="n${r.length}"><td>${touch(c, sign(c, 56))}</td>${r.map(([k, n]) => `<td class="e">${touch(`${k}-${n}`, `${sign(k, w)}<b>${ROMAN[n]}</b>`)}</td>`).join('<td class="pl">+</td>')}<td><i>${HOW[c]}</i></td></tr>`; }).join('')}</table>
-<p class="whisper told ${note ? 'loud' : ''}" aria-live="polite">${note || 'touch a sign, and it says its name'}</p><div class="q salt">${touch('salt', sign('salt', 58))}<p>To the aged add of this <b class="red">i</b>, whatever the evil, lest the heart run dry.</p></div><div class="hand lover">${t.hand}</div>` };
+<p class="whisper told ${note ? 'loud' : ''}" aria-live="polite">${note || 'touch a sign, and it says its name'}</p><div class="q salt">${touch('salt', sign('salt', 58))}<p>To the aged add of this <b class="red">i</b>, whatever the evil, lest the heart run dry.</p></div><div class="hand lover">${g.learned ? CLUE[g.s.open] : t.hand}</div>` };
 }
 
 const LIQUID: Record<Item, string> = { honey: '#e0a100', snow: '#2f74d8', willow: '#7a3d12', vinegar: '#b3130c', garlic: '#efe2b8', pepper: '#4a3a20', thyme: '#1f7a3a', salt: '#cfe0ea' };
@@ -230,14 +237,14 @@ function report(g: Game): Spread {
   const other = c.filter(x => !g.known.includes(x.cause)).length;
   return { hud: true,
     left: `${head(`${TENS[tens] ?? g.s.day + 1} Evenings`, 'as the city tells it, of the last ten', 52)}<div class="rule"></div>${rows}${other ? `<p class="sub"><i>${cap(WORDS[other] ?? '' + other)} came with a pain that no book of yours knows.</i></p>` : ''}`,
-    right: `${head('You Are', '')}<h1 class="rank red">${g.rank}</h1><div class="rule"></div><p class="dare">${cured} of ${c.length} were cured. ${ways(cured, c.length)}</p>${tens > 1 ? `<p class="dare">Since you opened the shop: ${total} of ${all.length}.</p>` : ''}<p class="dare">There are <b>${g.s.gold} gold</b> in the purse, and ${WORDS[g.s.books.length]} learned book${g.s.books.length > 1 ? 's' : ''} on the shelf.</p><div class="hand lover">${g.s.books.length === BOOK_IDS.length ? 'seven books, and you are still here.<br>then look at the wheel. it is looking at you.' : tens % 2 ? 'you know the head now, and perhaps the teeth.<br>and still you have not asked about the heart.' : 'they praise you, and you believe them.<br>I did, too. look at the wheel.'}</div><div class="two one">${ribbon('Go On', 'evening', 'blue')}</div>` };
+    right: `${head('You Are', '')}<h1 class="rank red">${g.rank}</h1><div class="rule"></div><p class="dare">${cured} of ${c.length} were cured. ${ways(cured, c.length)}</p>${tens > 1 ? `<p class="dare">Since you opened the shop: ${total} of ${all.length}.</p>` : ''}<p class="dare">There are <b>${g.s.gold} gold</b> in the purse, and ${WORDS[g.s.books.length]} learned book${g.s.books.length > 1 ? 's' : ''} on the shelf.</p><div class="hand lover">${g.s.books.length === BOOK_IDS.length ? 'seven books, and you are still here.<br>go to the marked man, and touch his heart.' : tens % 2 ? 'you know the head now, and perhaps the teeth.<br>and still you have not asked about the heart.' : 'they praise you, and you believe them.<br>I did, too. look at the wheel.'}</div><div class="two one">${ribbon('Go On', 'evening', 'blue')}</div>` };
 }
 
 function banished(g: Game): Spread {
   const all = g.past(), n = all.filter(x => x.outcome === 'cured').length;
   return {
     left: `${head('Driven Out', `on the ${nth(g.s.day)} morning`, 56)}${img('banished', 500, 'The doctor with his sack before the shut gate of the city, torches and forks above the wall', 'who')}<p class="smell">The gate is shut. It has never been shut so quickly.</p>`,
-    right: `${head('What Is Left', 'told on the road')}<div class="rule"></div><p class="dare">${n ? `${n} of ${all.length} were cured, and not one of them has come to the wall to say so.` : `${cap(WORDS[all.length] ?? '' + all.length)} came, and nobody was cured. It is a kind of record.`}</p><p class="dare">You carry <b>${g.s.gold} gold</b>, and a raven who will not speak to you.</p><p class="dare">There are other cities. They have heads, too, and they have not heard of you.</p><div class="hand lover">it happened to me in four cities.<br>the fifth one was this.</div><div class="two">${ribbon('Another City', 'new', 'red')}${ribbon('Close the Book', 'title', 'blue', true)}</div>` };
+    right: `${head('What Is Left', 'told on the road')}<div class="rule"></div><p class="dare">${n ? `${n} of ${all.length} were cured, and not one of them has come to the wall to say so.` : `${cap(WORDS[all.length] ?? '' + all.length)} came, and nobody was cured. It is a kind of record.`}</p><p class="dare">For the record, you were <b class="red">${score(g).title}</b>.</p>${points(score(g), g.s.before ?? 0)}<div class="hand lover">it happened to me in four cities.<br>the fifth one was this.</div><div class="two">${ribbon('Another City', 'new', 'red')}${ribbon('Close the Book', 'title', 'blue', true)}</div>` };
 }
 
 /* ---- the old book under the game: what I have on the left, the menu on the right ---- */
@@ -270,6 +277,6 @@ export function sides(g: Game, music: boolean, effects: boolean) {
 /** The game waits. The same menu for every screen, small ones too. */
 export const pausePage = (music: boolean, effects: boolean) => `<div class="veil"><div class="wait" role="dialog" aria-label="Pause"><h1>The Candle Waits</h1><h2>nobody grows sicker meanwhile</h2><div class="pair">${scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)}${scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects)}</div><div class="pair">${scroll(tableName(), 'table', 'table', 'blue')}${scroll('Guide', 'guide', 'guide', 'red')}</div><div class="two">${ribbon('Go On', 'pause', 'blue')}${ribbon('To the Menu', 'menu', 'red', true)}</div></div></div>`;
 /** The red hand of the man before you, and his finger. */
-export const lessonNote = (say: string) => `<div class="lesson"><div class="hand">${say}</div><button data-act="taught"><b class="red">¶</b> I know all this</button></div>`;
+export const lessonNote = (say: string, act = 'taught', t = 'I know all this') => `<div class="lesson"><div class="hand">${say}</div><button data-act="${act}"><b class="red">¶</b> ${t}</button></div>`;
 export const finger = `<svg class="finger" viewBox="0 0 130 64" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M4 12L34 8V58L4 54Z" fill="${RED}"/><path d="M34 6L46 8V58L34 60Z" fill="${GOLD}"/><path d="M46 14C58 6 72 8 80 14H122Q128 20 122 26H88C96 26 96 36 88 37C94 38 93 47 85 47C89 50 86 57 78 57C66 58 56 57 46 54Z" fill="#f0c492"/><path d="M88 26H70M88 37H72M85 47H72M62 14Q70 20 80 18" stroke-width="3"/><path d="M4 22H34M4 44H34" stroke="${GOLD}" stroke-width="3"/></svg>`;
 export const table = `<div class="wheel wl"></div><div class="wheel wr"></div><i class="frame"></i><img class="mandrake" src="./art/mandrake.webp" alt="" draggable="false"><img class="hourglass" src="./art/hourglass.webp" alt="" draggable="false"><div class="hand pull">do not pull</div><div class="hand first">pay first</div>`;

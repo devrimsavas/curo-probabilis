@@ -1,10 +1,11 @@
 import { AGAIN, ANSWERS, BANISHED, CLUES, HEART, LAMENT, LETTER, PART, PEOPLE, RANK, SECOND, voice, type HeadCause, type Person } from './texts';
 import { BOOK_IDS, CAUSES, ITEMS, LIBRARY, PAIRS, REMEDY, bookOf, both, type BookId, type Cause, type Item, type Pot } from './library';
+import { ROAD } from './wheel';
 export { BOOK_IDS, CAUSES, ITEMS, LIBRARY, PAIRS, REMEDY, bookOf, both, type BookId, type Cause, type Item, type Pot } from './library';
 
 export const QUESTIONS = ['drink', 'sleep', 'look', 'quarrel'] as const;
 export type Question = (typeof QUESTIONS)[number];
-export type View = 'title' | 'about' | 'door' | 'books' | 'cases' | 'man' | 'liber' | 'causae' | 'pot' | 'bottle' | 'morning' | 'report' | 'banished';
+export type View = 'title' | 'about' | 'door' | 'books' | 'cases' | 'man' | 'liber' | 'causae' | 'pot' | 'bottle' | 'morning' | 'report' | 'banished' | 'wheel' | 'stone' | 'palace' | 'final';
 export type Outcome = 'cured' | 'weak' | 'dry' | 'wrong' | 'mud' | 'sent';
 
 export const PRICE: Record<Item, number> = { honey: 2, snow: 1, willow: 1, vinegar: 1, garlic: 1, pepper: 2, thyme: 1, salt: 1 };
@@ -47,6 +48,10 @@ export interface State {
   /** The first case after the last judgement of the city. */
   term?: number;
   heart: number; spent: number;
+  /** The wheel: the road of the stone so far, how often it went wrong, the red notes already read, and whether he has called me to it. */
+  path?: BookId[]; wrong?: number; told?: BookId[]; called?: boolean; stone?: boolean;
+  /** The best score before this game ended. */
+  before?: number;
   /** Where the shop stands. */
   city?: string;
   /** What was paid last night, whether the guild has my name, and the chalk marks of the lord's man on my door. */
@@ -155,6 +160,17 @@ export class Game {
   get rank() { return [...RANK].reverse().find(([n]) => this.s.fame >= n)![1]; }
   /** What the bookseller has to offer: two books at most, the cheaper first. */
   stall(): BookId[] { return BOOK_IDS.filter(b => !this.s.books.includes(b) && this.s.day + 1 >= LIBRARY[b].found).sort((x, y) => LIBRARY[x].price - LIBRARY[y].price).slice(0, 2); }
+  /** All seven books are mine: the red notes change, and the heart opens. */
+  get learned() { return this.s.books.length === BOOK_IDS.length; }
+  read(b: BookId) { const t = (this.s.told ??= []); if (this.learned && !t.includes(b)) t.push(b); }
+  /** Draw the stone to a sign. One wrong sign, and it lies upon the heart again. */
+  lead(b: BookId | 'home'): 'on' | 'cold' | 'open' | 'stay' {
+    const p = (this.s.path ??= []);
+    if (b === 'home') { if (p.length < ROAD.length) return 'stay'; this.s.stone = true; this.s.view = 'stone'; return 'open'; }
+    if (b === p[p.length - 1]) return 'stay';
+    if (ROAD[p.length] === b) { p.push(b); return 'on'; }
+    this.s.path = []; this.s.wrong = (this.s.wrong ?? 0) + 1; return 'cold';
+  }
   /** All the causes in the books of this shelf. */
   get known(): Cause[] { return this.s.books.flatMap(b => LIBRARY[b].causes); }
 

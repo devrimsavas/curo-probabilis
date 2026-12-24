@@ -3,6 +3,8 @@ import { BOOK_IDS, CAUSES, FROM, PAIRS, bookOf, both, pairIn, remedyIn, RICH_NAM
 import { lesson } from '../src/teach';
 import { ANSWERS, CLUES, LAMENT, LETTER, PEOPLE } from '../src/texts';
 import { CHAPTERS, CITIES, PLAIN, guidePage, letterPage, tell } from '../src/guide';
+import { score } from '../src/score';
+import { CLUE, corner, ROAD } from '../src/wheel';
 import SIGNS from '../src/signs.json';
 
 const seeded = (n: number) => () => { n = (n * 1664525 + 1013904223) % 4294967296; return n / 4294967296; };
@@ -168,6 +170,24 @@ describe('texts', () => {
     for (const l of Object.values(CLUES)) expect(l).toHaveLength(4); for (const b of Object.values(LAMENT)) expect(b.open).toHaveLength(6);
     for (let n = 1; n < 200; n++) { const g = new Game(seeded(n)); for (const book of BOOK_IDS) for (const cause of LIBRARY[book].causes) { Object.assign(g.case, { book, cause, back: 'cured', open: n % 6, clue: n % 4 }); for (const t of [g.cry(), ...g.lament(), ...QUESTIONS.map(q => g.answer(q))]) { expect(t).toBeTruthy(); expect(t).not.toMatch(/[[\]|]/); } } }
     expect(Object.keys(PRICE)).toEqual([...ITEMS]);
+  });
+});
+
+describe('the wheel and the King', () => {
+  const learned = () => { const g = new Game(seeded(4)); g.s.books = [...BOOK_IDS]; return g; };
+  it('is a road through all seven signs, drawn as a star, and told by the notes', () => {
+    expect([...ROAD].sort()).toEqual([...BOOK_IDS]); const at = (b: (typeof ROAD)[number]) => corner(b), d = (a: number[], b: number[]) => Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 10);
+    const steps = ROAD.slice(1).map((b, i) => d(at(b), at(ROAD[i]))); expect(new Set(steps).size).toBe(1); expect(new Set(ROAD.map(b => at(b).join())).size).toBe(7);
+    const next = ['head', 'teeth', 'belly', 'breath', 'bones', 'skin', 'heart']; ROAD.forEach((b, i) => expect(CLUE[b]).toContain(next[i]));
+  });
+  it('lets the stone home only by the right road', () => {
+    const g = learned(); expect(g.lead('home')).toBe('stay'); expect(g.lead('A')).toBe('cold'); expect(g.lead('B')).toBe('on'); expect(g.lead('B')).toBe('stay'); expect(g.lead('A')).toBe('on'); expect(g.lead('G')).toBe('cold'); expect(g.s.path).toEqual([]); expect(g.s.wrong).toBe(2);
+    for (const b of ROAD) expect(g.lead(b)).toBe('on'); expect(g.lead('home')).toBe('open'); expect(g.s.view).toBe('stone');
+  });
+  it('keeps the red notes until all books are there', () => { const g = new Game(seeded(4)); g.read('A'); expect(g.s.told).toEqual([]); const h = learned(); h.read('A'); h.read('A'); expect(h.s.told).toEqual(['A']); });
+  it('counts more for the palace, and a good career more than a bad one', () => {
+    const totals: number[] = []; for (let n = 1; n < 80; n++) { const g = play(n, 30), a = score(g); g.s.stone = true; const b = score(g); expect(b.total).toBeGreaterThan(a.total + 500); expect(b.total).toBe(b.rows.reduce((x, r) => x + r[2], 0)); totals.push(b.total); }
+    totals.sort((a, b) => a - b); console.log('palace after thirty perfect evenings', totals[0], totals[40], totals[78]); const bad = new Game(seeded(9)); bad.s.fame = -5; expect(score(bad).title).toBe('a warning to others');
   });
 });
 
