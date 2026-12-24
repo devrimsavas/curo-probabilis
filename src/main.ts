@@ -1,7 +1,7 @@
 import '@fontsource/im-fell-english/latin-400.css';
 import '@fontsource/im-fell-english/latin-400-italic.css';
 import './style.css';
-import { FEE, Game, type Item, type Question, type State, type View } from './game';
+import { FEE, Game, LIBRARY, type BookId, type Item, type Question, type State, type View } from './game';
 import { bookView, broth, pausePage, sides, spread, table } from './pages';
 import { Sound, type Place, type Tune } from './sound';
 import { PEOPLE } from './texts';
@@ -90,11 +90,12 @@ function act(a: string) {
     case 'table': nextTable(); sound.play('page', .5); draw(); return;
     case 'leaf': side = side === 'l' ? 'r' : 'l'; sound.play('page'); draw(side === 'r' ? 1 : -1); return;
     case 'go': go(x as View); return;
-    case 'pick': { const same = pick === x; pick = x; if (same && bookView(x) && !upright()) { go(bookView(x)!); return; } sound.play('book', .7); if (upright()) { side = 'r'; draw(1); return; } break; }
-    case 'open': go(bookView(x)!); return;
+    case 'pick': { const same = pick === x; pick = x; if (same && bookView(game, x) && !upright()) { act('open:' + x); return; } sound.play('book', .7); if (upright()) { side = 'r'; draw(1); return; } break; }
+    case 'open': if (x in LIBRARY) game.s.open = x as BookId; go(bookView(game, x)!); return;
+    case 'tome': if (game.buyBook(x as BookId)) { draw(); save(); sound.play('book'); coins(LIBRARY[x as BookId].price, touched, false); return; } break;
     case 'ask': if (game.ask(x as Question)) sound.play('note-salt', .35); break;
     case 'heart': note = game.touchHeart(); sound.play('note-willow', .4); side = 'r'; break;
-    case 'shut': note = 'BC'.includes(x) ? 'The bookseller keeps it. He opens another day.' : 'The place is dark. Nobody has told you of such a book.'; break;
+    case 'shut': note = 'BC'.includes(x) ? 'The bookseller has it. He comes to the market in the morning.' : 'The place is dark. Nobody has told you of such a book.'; break;
     case 'add': { const was = broth(game).ring; if (game.add(x as Item)) { sound.play('note-' + x); if (!was && broth(game).ring) sound.play('ring', .8, .25); } break; }
     case 'pour': game.pour(); sound.play('page'); break;
     case 'pourback': game.pour(); go('pot'); return;
@@ -125,5 +126,5 @@ document.addEventListener('visibilitychange', () => sound.hidden(document.hidden
 addEventListener('resize', fit);
 lay(); fit(); draw();
 // the pictures of the next pages, fetched ahead
-for (const n of ['page-l', 'page-r', 'man', 'emblem', 'pot', 'bottle', 'morning', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
+for (const n of ['page-l', 'page-r', 'man', 'emblem', 'emblem-b', 'emblem-c', 'pot', 'bottle', 'morning', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
 setTimeout(() => { for (const n of [...PEOPLE.map(p => 'who-' + p.id), ...TABLES.map(t => 'table-' + t[0]), 'wheel-l-gold', 'wheel-r-gold']) new Image().src = `./art/${n}.webp`; }, 4000);

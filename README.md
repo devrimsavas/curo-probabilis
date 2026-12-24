@@ -4,7 +4,7 @@
 
 You are a beaked doctor: physician, alchemist, and honest man, more or less. The sick knock at night. Hear their laments, ask what three candles allow, look up the cause in a very old book, brew the remedy, and decide whether you dare to give it. In the morning the raven tells you how it went.
 
-A browser game drawn like a medieval manuscript. This is a playable trial: five evenings, eight callers, one book (*De Dolore Capitis*, of the pains of the head).
+A browser game drawn like a medieval manuscript. Ten evenings, sixteen callers and three learned books: *De Dolore Capitis* (the head), *De Dentibus* (the teeth) and *De Oculis* (the eyes). Every game mixes callers, causes and laments anew.
 
 ## Run
 
@@ -19,7 +19,8 @@ The build in `dist` uses relative paths and runs from any folder.
 
 ## Where things are
 
-- `src/game.ts` rules: callers, causes, remedies, gold and good name
+- `src/game.ts` rules: who calls, judging a bottle, gold and good name
+- `src/library.ts` the learned books: causes, remedies, prices
 - `src/texts.ts` what the people say, and what the raven brings
 - `src/pages.ts` the pages of the book
 - `src/sound.ts` music and small sounds
