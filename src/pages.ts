@@ -1,5 +1,5 @@
 import SIGNS from './signs.json';
-import { CANDLES, CAUSES, EVENINGS, FEE, ITEMS, PRICE, QUESTIONS, REMEDY, POT_MAX, letter, personOf, remedyIn, sum, type Case, type Game, type Item, type Pot } from './game';
+import { CANDLES, CAUSES, EVENINGS, FEE, ITEMS, PRICE, QUESTIONS, REMEDY, POT_MAX, letter, personOf, remedyIn, sum, type Case, type Game, type Item, type Pot, type View } from './game';
 import { ASK, ITEM, POT, voice } from './texts';
 
 const INK = '#1d120a', RED = '#b3130c', BLUE = '#1b3f9a', GOLD = '#e0a100', PAP = '#f0ddb0';
@@ -27,11 +27,13 @@ const list = (p: Pot) => ITEMS.filter(k => p[k]).map(k => `${ITEM[k].name} ${WOR
 
 export interface Spread { left: string; right: string; wide?: string; nav?: boolean; hud?: boolean }
 
-export function spread(g: Game, note: string, saved: boolean, music: boolean): Spread {
+export function spread(g: Game, note: string, saved: boolean, music: boolean, pick: string): Spread {
   seed = 1 + g.s.turn * 7 + g.s.day;
   switch (g.s.view) {
     case 'title': case 'about': return title(g.s.view === 'about', saved, music);
     case 'door': return door(g);
+    case 'books': return books(pick);
+    case 'cases': return cases(g);
     case 'man': return man(g, note);
     case 'liber': return liber();
     case 'causae': return causae();
@@ -65,7 +67,7 @@ function door(g: Game): Spread {
     right: `${head('My Notebook', 'what they say, and what I think of it', 48)}<div class="rule"></div><div class="my"><div class="n">${p.note}</div>${notes(g)}${g.case.asked.length ? '' : past(g)}</div><div class="rule"></div>
 <div class="askhead"><h1>${third ? 'Ask her' : 'Ask'}</h1><div aria-label="${g.candles} candles left">${Array.from({ length: CANDLES }, (_, i) => candle(i < g.candles)).join('')}</div></div>
 ${QUESTIONS.map(q => { const used = g.case.asked.includes(q); return `<button class="ask ${used ? 'used' : ''}" data-act="ask:${q}" ${used || !g.candles ? 'disabled' : ''}><b class="red">¶</b><span>${voice(ASK[q].ask, third)}${used ? strike() : ''}</span>${rule()}</button>`; }).join('')}
-<div class="two">${ribbon('Open the Book', 'go:man', 'blue')}${ribbon('To the Cauldron', 'go:pot', 'red', true)}</div>` };
+<div class="two">${ribbon('To the Books', 'go:books', 'blue')}${ribbon('To the Cauldron', 'go:pot', 'red', true)}</div>` };
 }
 
 const BOOKS: [string, string, string, string, number, number][] = [
@@ -80,6 +82,55 @@ function man(_g: Game, note: string): Spread {
   return { nav: true, hud: true,
     left: `${head('The Marked Man', 'wherein every pain hath its place')}<div class="manbox">${img('man', 620, 'A man drawn in a wheel of signs, a letter at every part of the body')}${spot(300, 140, 62, 'go:liber', 'the head')}${BOOKS.map(([l, n, , , x, y]) => spot(x, y, 26, l === 'A' ? 'go:liber' : 'shut:' + l, n)).join('')}${spot(318, 262, 24, 'heart', 'the heart')}</div><div class="hand heartnote">why no letter upon the heart?</div>`,
     right: `${head('Where Does It Hurt?', 'touch the place, and its book will open')}<div class="rule"></div>${BOOKS.map(([l, n, e, st]) => `<button class="ch ${l === 'A' ? 'on' : ''}" data-act="${l === 'A' ? 'go:liber' : 'shut:' + l}">${mark(l, l === 'A')}<span class="t"><b>${n}</b><i>${e}</i></span><em>${st}</em>${rule()}</button>`).join('')}<p class="whisper" aria-live="polite">${note}</p><div class="two one">${ribbon('Open Book A', 'go:liber', 'blue')}</div>` };
+}
+
+/* ---- the shelf of books: choose a spine, and the book lies before you ---- */
+interface Book { id: string; title: string; size: [w: number, h: number]; color: string; ink?: string; sign: string; sub: string; say: string; open?: View; tag?: string }
+const GREEN = '#1f7a3a', PLUM = '#7a1a4f', OAK = '#6b3614';
+const SHELVES: Book[][] = [[
+  { id: 'index', title: 'Homo Signatus', size: [112, 318], color: BLUE, sign: 'sun', sub: 'the marked man', say: 'Which pain belongs to which book. Begin here, if you do not know where to begin.', open: 'man' },
+  { id: 'A', title: 'De Dolore Capitis', size: [98, 290], color: RED, sign: 'fire', sub: 'of the pains of the head', say: 'Four causes, four remedies, and somebody has written in it.', open: 'liber' },
+  { id: 'herb', title: 'Herbarium', size: [84, 268], color: GREEN, sign: 'thyme', sub: 'of herbs', say: 'The mice have read it as far as thyme.' },
+  { id: 'urin', title: 'De Urinis', size: [72, 300], color: GOLD, ink: INK, sign: 'water', sub: 'of waters, their colours and their tastes', say: 'The last chapter is stuck together. You leave it so.' },
+  { id: 'B', title: 'De Oculis', size: [82, 276], color: '', sign: 'moon', sub: 'of the eyes', say: 'There is only a gap. The bookseller has it, and he opens another day.', tag: '12 gold' },
+], [
+  { id: 'cases', title: 'Liber Meus', size: [92, 270], color: OAK, sign: 'willow', sub: 'my own book', say: 'Everybody I have treated, and what became of them.', open: 'cases' },
+  { id: 'mori', title: 'Ars Moriendi', size: [70, 306], color: '#2a2320', sign: 'salt', sub: 'the art of dying well', say: 'Returned by a customer.' },
+  { id: 'vita', title: 'Vitae Sanctorum', size: [122, 296], color: PLUM, sign: 'venus', sub: 'the lives of the saints', say: 'It is hollow. There is a bottle inside, and it is empty.' },
+  { id: 'C', title: 'De Dentibus', size: [80, 262], color: '', sign: 'garlic', sub: 'of the teeth', say: 'There is only a gap. The bookseller has it, and he opens another day.', tag: '8 gold' },
+  { id: 'dust', title: '?', size: [112, 300], color: '', sign: 'honey', sub: 'four books are missing', say: 'The dust has kept their shapes. Breast, belly, bones, skin. Somebody took them long ago.', tag: 'lost' },
+]];
+const BOOK = (id: string) => SHELVES.flat().find(b => b.id === id)!;
+export const bookView = (id: string) => BOOK(id).open;
+
+function spine(b: Book, on: boolean) {
+  const [w, h] = b.size, ink = b.ink ?? PAP;
+  if (!b.color) return `<button class="spine gap ${on ? 'on' : ''}" data-act="pick:${b.id}" style="width:${w}px;height:${h}px" aria-label="${b.title}, missing"><svg viewBox="0 0 ${w} ${h}" fill="none"><path d="M4 ${h}V10Q${w / 2} -2 ${w - 4} 10V${h}Z" fill="#170b05"/><path d="M4 12Q${w * .5} ${h * .16} ${w - 4} 12M4 40Q${w * .3} ${h * .16} ${w * .55} 6M4 12L${w * .6} ${h * .3}M4 12L${w * .22} ${h * .36}" stroke="#b9a27a" stroke-width="1.6" opacity=".75"/><path d="M${w / 2} ${h * .42}v26" stroke="${PAP}" stroke-width="2.5"/><path d="M${w / 2 - 34} ${h * .42 + 26}q34-8 68 0l-3 42q-31 7-62 0Z" fill="${PAP}" stroke="${INK}" stroke-width="3"/><text x="${w / 2}" y="${h * .42 + 55}" text-anchor="middle" font-family="B" font-size="21" fill="${RED}">${b.tag}</text></svg></button>`;
+  const band = (y: number) => `<path d="M2 ${y}Q${w / 2} ${y + 7} ${w - 2} ${y}V${y + 11}Q${w / 2} ${y + 18} 2 ${y + 11}Z" fill="${b.ink ? '#b57f00' : '#0003'}" stroke="${INK}" stroke-width="3"/><path d="M4 ${y - 5}Q${w / 2} ${y + 2} ${w - 4} ${y - 5}M4 ${y + 17}Q${w / 2} ${y + 24} ${w - 4} ${y + 17}" stroke="${b.ink ? RED : GOLD}" stroke-width="2.5"/>`;
+  return `<button class="spine ${on ? 'on' : ''}" data-act="pick:${b.id}" style="width:${w}px;height:${h}px" aria-label="${b.title}"><svg viewBox="0 0 ${w} ${h}" fill="none" stroke-linejoin="round"><path d="M3 ${h - 2}V14Q${w / 2} -4 ${w - 3} 14V${h - 2}Q${w / 2} ${h + 4} 3 ${h - 2}Z" fill="${b.color}" stroke="${INK}" stroke-width="5"/><path d="M${w * .2} 16V${h - 6}" stroke="#fff" stroke-width="${w * .1}" opacity=".13"/><path d="M${w * .86} 16V${h - 6}" stroke="#000" stroke-width="${w * .16}" opacity=".2"/>${band(30)}${band(h - 86)}${band(h - 30)}<g transform="translate(${w / 2 - 17} ${h - 66}) scale(.55)" fill="none" stroke="${ink}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${signs[b.sign].split(INK).join(ink)}</g><text transform="translate(${w / 2 + (w > 90 ? 13 : 11)} ${h - 98}) rotate(-90)" font-family="B" font-size="${w > 90 ? 34 : 29}" textLength="${Math.min(h - 158, b.title.length * (w > 90 ? 17 : 15))}" lengthAdjust="spacingAndGlyphs" fill="${ink}">${b.title}</text></svg></button>`;
+}
+function cover(b: Book) {
+  const c = b.color || '#3a2210', ink = b.ink ?? PAP, gold = b.ink ? RED : GOLD, words = b.title.split(' ');
+  return `<svg class="cover ${b.color ? '' : 'lost'}" viewBox="0 0 400 500" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M30 24L386 16L392 486L36 494Z" fill="${PAP}" stroke="${INK}" stroke-width="6"/><path d="M384 40v430M378 40v430" stroke="${INK}" stroke-width="2"/><path d="M12 14Q190 4 372 10L376 484Q190 494 14 488Z" fill="${c}" stroke="${INK}" stroke-width="7"/><path d="M46 12V488" stroke="${INK}" stroke-width="4"/><path d="M66 34L352 30L354 464L68 468Z" stroke="${gold}" stroke-width="6"/><path d="M78 46L340 42L342 452L80 456Z" stroke="${gold}" stroke-width="2"/>${[[66, 34, 0], [352, 30, 90], [354, 464, 180], [68, 468, 270]].map(([x, y, a]) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M-10-10H50Q46 26 26 28Q24 46-10 50Z" fill="${GOLD}" stroke="${INK}" stroke-width="4"/>`).join('')}
+${b.color ? words.map((t, i) => `<text x="210" y="${(words.length > 2 ? 104 : 118) + i * 50}" text-anchor="middle" font-family="B" font-size="50" fill="${ink}">${t}</text>`).join('') : '<text x="210" y="140" text-anchor="middle" font-family="B" font-size="70" fill="#8a7450">?</text>'}<circle cx="210" cy="334" r="78" fill="${b.color ? PAP : '#1d0f06'}" stroke="${INK}" stroke-width="6"/><circle cx="210" cy="334" r="67" stroke="${gold}" stroke-width="4"/><g transform="translate(163 287) scale(1.52)" fill="none" stroke="${b.color ? INK : '#8a7450'}" stroke-width="5">${b.color ? signs[b.sign] : signs[b.sign].split(INK).join('#8a7450')}</g><path d="M366 120h26v40h-26zM368 330h26v40h-26z" fill="${GOLD}" stroke="${INK}" stroke-width="4"/></svg>`;
+}
+const cabinet = () => { let g = ''; for (let x = 60; x < 670; x += 61) g += `<path d="M${x} 116V846" stroke="#170b05" stroke-width="3"/><path d="M${x + 22} 130Q${x + 26} 480 ${x + 20} 840" stroke="#5a3417" stroke-width="1.6" opacity=".7"/>`;
+  const board = (y: number) => `<path d="M22 ${y}H688V${y + 30}H22Z" fill="#7a4319" stroke="${INK}" stroke-width="6"/><path d="M34 ${y + 9}Q200 ${y + 5} 360 ${y + 10}T676 ${y + 8}M34 ${y + 20}Q240 ${y + 24} 420 ${y + 19}T676 ${y + 21}" stroke="${INK}" stroke-width="2" opacity=".6"/><path d="M22 ${y + 34}H688" stroke="${GOLD}" stroke-width="4"/>`;
+  return `<svg class="cabinet" viewBox="0 0 710 930" fill="none" aria-hidden="true"><path d="M0 0H710V930H0Z" fill="#7a4319"/><path d="M36 100H674V850H36Z" fill="#33190b" stroke="${INK}" stroke-width="7"/>${g}<path d="M36 100H674V190C630 120 560 128 514 176C480 124 400 120 355 172C310 120 230 124 196 176C150 128 80 120 36 190Z" fill="#7a4319" stroke="${INK}" stroke-width="6"/><path d="M50 158C90 110 150 114 196 160C234 108 312 108 355 156C398 108 476 108 514 160C560 114 620 110 660 158" stroke="${GOLD}" stroke-width="4"/><path d="M8 8H702V922H8Z" stroke="${INK}" stroke-width="8"/><path d="M20 20H690V910H20Z" stroke="${GOLD}" stroke-width="4"/>${board(476)}${board(832)}</svg>`; };
+
+function books(pick: string): Spread {
+  const b = BOOK(pick), row = (r: Book[], y: number) => `<div class="row" style="bottom:${930 - y}px">${r.map(x => spine(x, x.id === pick)).join('')}</div>`;
+  return { nav: true, hud: true,
+    left: `${cabinet()}<h1 class="sill">My Books</h1>${row(SHELVES[0], 478)}${row(SHELVES[1], 834)}`,
+    right: `${head(b.color ? b.title : 'An Empty Place', b.sub, 48)}${cover(b)}<p class="dare blurb">${b.say}</p>${b.open ? `<div class="two one">${ribbon('Open It', 'open:' + b.id, 'blue')}</div>` : ''}` };
+}
+
+const FATE = { cured: '✚ cured', weak: '◐ half', dry: '◐ faint', wrong: '✕ not cured', mud: '✕ green', sent: '– sent home' };
+function cases(g: Game): Spread {
+  const p = g.past(), k = g.proved();
+  return { nav: true, hud: true,
+    left: `${head('Liber Meus', 'whom I have treated, and what became of them')}<div class="rule"></div>${p.map(c => `<div class="tale old"><b>${personOf(c).name}</b><i>${c.given ? list(c.given) || 'an empty bottle' : 'nothing, and the truth'}</i><em>${FATE[c.outcome!]}</em>${rule()}</div>`).join('') || '<p class="dare">Nobody yet. The pages are very clean.</p>'}`,
+    right: `${head('What I Have Proved', 'by my own hand, and their heads')}<div class="rule"></div>${k.map(x => `<div class="q">${sign(x.cause, 62)}<p><b class="red">${CAUSAE[x.cause][0]}</b><br><span class="proof">${cap(list(x.pot))}.</span></p></div>`).join('') || '<p class="dare">Nothing. The books say much, and I have proved none of it.</p>'}${k.length && k.length < 4 ? `<p class="smell">${cap(WORDS[4 - k.length])} more to prove.</p>` : ''}` };
 }
 
 const initial = (l: string) => `<svg class="dc" viewBox="0 0 120 120" aria-hidden="true"><path d="M4 5L117 3L116 117L3 115Z" fill="${BLUE}" stroke="${INK}" stroke-width="5"/><path d="M12 13L109 11L108 109L11 107Z" fill="none" stroke="${GOLD}" stroke-width="3"/><g fill="${RED}" stroke="${GOLD}" stroke-width="2"><circle cx="22" cy="22" r="6"/><circle cx="98" cy="22" r="6"/><circle cx="22" cy="97" r="6"/><circle cx="98" cy="97" r="6"/></g><text x="60" y="94" text-anchor="middle" font-family="B" font-size="104" fill="${GOLD}" stroke="${INK}" stroke-width="2.5">${l}</text></svg>`;
@@ -170,10 +221,11 @@ export function scroll(t: string, act: string, icon: string, edge: 'red' | 'blue
 }
 const medal = (n: number | string, label: string, k: string) => `<div class="medal"><svg viewBox="0 0 84 84" stroke="${INK}" stroke-width="4" stroke-linejoin="round" fill="none" aria-hidden="true">${k}</svg><span><b>${n}</b>${label}</span></div>`;
 
+const purse = (n: number) => `<div class="purse" aria-label="${n} gold"><svg viewBox="0 0 200 210" stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">${n > 0 ? `<g fill="${GOLD}" stroke-width="4.5"><circle cx="78" cy="40" r="20"/><circle cx="122" cy="38" r="20"/><circle cx="100" cy="28" r="21"/><path d="M100 18V38M91 28H109" stroke-width="4"/></g>` : ''}<path d="M62 62C40 44 60 34 76 48Q88 38 100 50Q112 38 124 48C140 34 160 44 138 62Z" fill="#8a4a1c"/><path d="M62 66C16 100 4 152 24 180C40 202 160 202 176 180C196 152 184 100 138 66Z" fill="#8a4a1c"/><path d="M50 92Q28 124 34 160M150 92Q172 124 166 160M78 76Q70 90 68 104M122 76Q130 90 132 104" stroke-width="3.5"/><path d="M58 64Q100 76 142 64" stroke="${RED}" stroke-width="12"/><path d="M140 66q26 4 22 26M140 66q14 14 6 34" stroke="${RED}" stroke-width="6"/>${n > 14 ? `<g fill="${GOLD}" stroke-width="4"><ellipse cx="30" cy="196" rx="18" ry="9"/><ellipse cx="172" cy="198" rx="18" ry="9"/>${n > 28 ? '<ellipse cx="184" cy="186" rx="16" ry="8"/><ellipse cx="18" cy="184" rx="16" ry="8"/>' : ''}</g>` : ''}</svg><b>${n}</b></div>`;
+
 export function sides(g: Game, music: boolean, effects: boolean) {
   const left = medal(g.s.day + 1, 'evening', `<circle cx="42" cy="42" r="38" fill="#14275f"/><path d="M52 14A30 30 0 1 0 52 70A36 36 0 0 1 52 14Z" fill="${GOLD}"/><path d="M62 34v12M56 40h12" stroke="${PAP}" stroke-width="3"/>`)
-    + medal(g.s.gold, 'gold', `<circle cx="42" cy="42" r="38" fill="${GOLD}"/><circle cx="42" cy="42" r="29" stroke-width="2.5"/><path d="M42 22V62M22 42H62" stroke-width="6"/>`)
-    + medal(g.s.fame, 'good name', `<path d="M10 66L6 26L26 42L42 12L58 42L78 26L74 66Z" fill="${RED}"/><path d="M10 74H74" stroke-width="8"/><circle cx="42" cy="50" r="6" fill="${GOLD}"/>`);
+    + medal(g.s.fame, 'good name', `<path d="M10 66L6 26L26 42L42 12L58 42L78 26L74 66Z" fill="${RED}"/><path d="M10 74H74" stroke-width="8"/><circle cx="42" cy="50" r="6" fill="${GOLD}"/>`) + purse(g.s.gold);
   const right = scroll('Pause', 'pause', 'pause', 'red') + scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)
     + scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects) + scroll('To the Menu', 'menu', 'menu', 'red');
   return { left, right };

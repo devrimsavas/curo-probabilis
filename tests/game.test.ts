@@ -65,3 +65,11 @@ describe('texts', () => {
     expect(Object.keys(PRICE)).toEqual([...ITEMS]);
   });
 });
+
+describe('my own book', () => {
+  it('knows only what has come true', () => {
+    const g = new Game(seeded(11)); expect(g.past()).toHaveLength(0); expect(g.proved()).toHaveLength(0);
+    const cause = g.case.cause; for (const [k, n] of Object.entries(REMEDY[cause])) { g.s.stock[k as 'salt'] = 9; for (let i = 0; i < n!; i++) g.add(k as 'salt'); }
+    g.give(); expect(g.past()).toHaveLength(1); expect(g.proved().map(x => x.cause)).toEqual([cause]);
+  });
+});

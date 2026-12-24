@@ -7,7 +7,7 @@ export type Cause = (typeof CAUSES)[number];
 export type Item = (typeof ITEMS)[number];
 export type Question = (typeof QUESTIONS)[number];
 export type Pot = Partial<Record<Item, number>>;
-export type View = 'title' | 'about' | 'door' | 'man' | 'liber' | 'causae' | 'pot' | 'bottle' | 'morning' | 'end';
+export type View = 'title' | 'about' | 'door' | 'books' | 'cases' | 'man' | 'liber' | 'causae' | 'pot' | 'bottle' | 'morning' | 'end';
 export type Outcome = 'cured' | 'weak' | 'dry' | 'wrong' | 'mud' | 'sent';
 
 /** The remedies of De Dolore Capitis. The aged need one salt more. */
@@ -104,6 +104,10 @@ export class Game {
   }
   letters() { const [a, b] = this.span(this.s.day); return this.s.cases.slice(a, b); }
   evening() { if (this.s.day + 1 >= EVENINGS.length) this.s.view = 'end'; else { this.s.day++; this.s.view = 'door'; } }
+  /** Everybody whose fate is known. */
+  past() { return this.s.cases.filter(c => c.outcome && c.gold !== undefined); }
+  /** The causes this doctor has proved with a cure, and the bottle that did it. */
+  proved() { return CAUSES.flatMap(k => { const c = this.past().find(x => x.outcome === 'cured' && x.cause === k); return c ? [{ cause: k, pot: unsalted(c.given!) }] : []; }); }
   touchHeart() { return HEART[this.s.heart++ % HEART.length]; }
 }
 

@@ -1,11 +1,11 @@
 /**
- * Three tunes, two places (the fire, the night wind) and the small sounds.
+ * Three tunes, the fire under the cauldron, an owl now and then, and the small sounds.
  * Browsers allow no sound before the first touch, so everything is fetched ahead and begins with it.
  */
 export type Tune = 'the-beaked-doctor' | 'candle-hours' | 'cauldron-dance';
-export type Place = 'fire' | 'wind' | '';
-const LEVEL: Record<string, number> = { 'the-beaked-doctor': .6, 'candle-hours': .62, 'cauldron-dance': .42, fire: .42, wind: .2 };
-const SMALL = ['knock', 'page', 'coin', 'charm', 'ring', 'cured', 'uncured', 'evening', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(n => 'note-' + n)];
+export type Place = 'fire' | '';
+const LEVEL: Record<string, number> = { 'the-beaked-doctor': .6, 'candle-hours': .62, 'cauldron-dance': .42, fire: .42 };
+const SMALL = ['knock', 'page', 'coin', 'charm', 'coins', 'book', 'ring', 'cured', 'uncured', 'evening', 'owl-1', 'owl-2', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(n => 'note-' + n)];
 
 const url = (f: string) => `./sound/${f}.mp3`;
 const recall = (k: string) => { try { return localStorage.getItem(k) !== 'off'; } catch { return true; } };
@@ -51,7 +51,7 @@ export class Sound {
 
   /** Fetch ahead: the first tune and the small sounds, then the rest. */
   constructor() {
-    void Promise.all(['the-beaked-doctor', ...SMALL].map(f => this.get(f))).then(() => ['candle-hours', 'wind', 'cauldron-dance', 'fire'].forEach(f => void this.get(f)));
+    void Promise.all(['the-beaked-doctor', ...SMALL].map(f => this.get(f))).then(() => ['candle-hours', 'cauldron-dance', 'fire'].forEach(f => void this.get(f)));
   }
   private get(f: string) {
     if (!this.bytes.has(f)) this.bytes.set(f, fetch(url(f)).then(r => (r.ok ? r.arrayBuffer() : undefined)).catch(() => undefined));
@@ -61,9 +61,13 @@ export class Sound {
     if (!this.ready.has(f)) this.ready.set(f, this.get(f).then(b => (b && this.ctx ? this.ctx.decodeAudioData(b.slice(0)) : undefined)).catch(() => undefined));
     return this.ready.get(f)!;
   }
+  /** Somewhere over the roofs, when nobody expects it. */
+  private owl() {
+    setTimeout(() => { if (this.tune === 'candle-hours' && !this.low && !document.hidden) this.play(Math.random() < .5 ? 'owl-1' : 'owl-2', .22 + Math.random() * .16); this.owl(); }, 22000 + Math.random() * 48000);
+  }
   /** Call from the first touch or key. */
   start() {
-    if (!this.ctx) { try { this.ctx = new AudioContext(); } catch { return; } this.mix(1.2); }
+    if (!this.ctx) { this.owl(); try { this.ctx = new AudioContext(); } catch { return; } this.mix(1.2); }
     if (this.ctx.state !== 'running' && !document.hidden) void this.ctx.resume();
   }
   /** Where we are: which tune, which place, and whether the game waits. */
