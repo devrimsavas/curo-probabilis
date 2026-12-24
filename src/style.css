@@ -2,6 +2,8 @@
 @font-face { font-family: S; src: url(@fontsource/im-fell-english-sc/files/im-fell-english-sc-latin-400-normal.woff2) }
 @font-face { font-family: M; src: url(@fontsource/meddon/files/meddon-latin-400-normal.woff2) }
 @font-face { font-family: Q; src: url(@fontsource/mrs-saint-delafield/files/mrs-saint-delafield-latin-400-normal.woff2) }
+/* the book has one set of colours: phones in dark mode must not repaint the ink */
+:root { color-scheme: only light } @media (prefers-color-scheme: dark) { :root { color-scheme: only light } }
 * { box-sizing: border-box; margin: 0 }
 html, body { height: 100%; overflow: hidden; background: #120c08 center / cover; touch-action: manipulation }
 body { font: 27px/1.24 "IM Fell English", Georgia, serif; color: #1d120a; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent }
