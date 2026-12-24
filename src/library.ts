@@ -34,7 +34,7 @@ export const LIBRARY: Record<BookId, Tome> = {
       'Enquire therefore after his hours. The worm walketh by night. The frost biteth him that talketh. The grinder knoweth not that he grindeth, <i>and will deny it.</i>',
       '<span class="red">¶</span> Hold not thy finger between the teeth of any man, be he never so grateful.'],
     hand: 'they lie, you know. not out of malice.<br>believe the answers before the lament.' },
-  B: { title: 'De Oculis', sub: 'of the Eyes, and of what they should not see', price: 24, part: 'The eyes are no better.', emblem: 'emblem-b',
+  B: { title: 'De Oculis', sub: 'of the Eyes, and of what they should not see', price: 18, part: 'The eyes are no better.', emblem: 'emblem-b',
     alt: 'An open eye in a wheel of flames, weeping into a golden cup', liber: 'Liber Secundus', causes: ['smoke', 'script', 'moon', 'envy'], initial: 'T',
     pages: ['he eye is a window, and like every window it is dirty on the side that one cannot reach. Out of it goeth a fine spirit, which toucheth things and bringeth back their shapes.',
       'If the spirit be choked, he weepeth. If it be spent, he seeth near things swim. If it wander by night, it bringeth home <i>what was not there.</i>',
