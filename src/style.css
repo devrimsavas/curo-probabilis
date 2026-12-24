@@ -3,7 +3,7 @@
 @font-face { font-family: M; src: url(@fontsource/meddon/files/meddon-latin-400-normal.woff2) }
 @font-face { font-family: Q; src: url(@fontsource/mrs-saint-delafield/files/mrs-saint-delafield-latin-400-normal.woff2) }
 * { box-sizing: border-box; margin: 0 }
-html, body { height: 100%; overflow: hidden; background: #120c08 url(/art/table.webp) center / cover; touch-action: manipulation }
+html, body { height: 100%; overflow: hidden; background: #120c08 center / cover; touch-action: manipulation }
 body { font: 27px/1.24 "IM Fell English", Georgia, serif; color: #1d120a; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; touch-action: manipulation }
 button:disabled { cursor: default }
@@ -30,7 +30,7 @@ img { display: block; height: auto; -webkit-user-drag: none } .who, .emb { margi
 .tmenu { position: absolute; left: 938px; top: 48px; width: 462px; text-align: center }
 .name { font-size: 102px; line-height: 1.06; white-space: nowrap } .orn { display: block; width: 100%; overflow: visible; margin: 8px 0 }
 .sub { font-size: 29px; line-height: 1.2; text-align: center } .tmenu .sub { margin: 8px 20px 26px } .stack .rib { display: block; width: 340px; margin: 0 auto 8px }
-.small { display: flex; justify-content: center; gap: 36px; font-size: 31px; margin-top: 16px } .small button { padding: 8px 4px } .quote { transform: rotate(-3deg); margin-top: 24px }
+.small { display: flex; justify-content: center; gap: 18px; font-size: 28px; white-space: nowrap; margin-top: 16px } .small button { padding: 8px 4px } .quote { transform: rotate(-3deg); margin-top: 24px }
 .tmenu .about { text-align: left; padding: 6px 18px 0; font-size: 28px } .tmenu .about p { margin-bottom: 14px } .tmenu .about .fine { font-size: 23px }
 
 /* the caller and the notebook */
@@ -88,6 +88,12 @@ aside { display: none } .desk #desk { display: block; overflow: hidden; backgrou
 .scroll { display: block; width: 100%; margin-bottom: 6px; transition: transform .18s, filter .18s } .scroll svg { display: block; width: 100%; overflow: visible }
 .veil { position: absolute; inset: -400px; display: grid; place-items: center; background: #120c08b8; z-index: 5; animation: ink .25s } .wait { width: 680px; padding: 60px 50px 46px; background: #e6cf9c url(/art/page-title.webp) center / cover; box-shadow: 0 0 0 6px #1d120a, 0 0 0 12px #e0a100, 0 0 0 17px #1d120a, 0 30px 80px #000; border-radius: 50% / 26px } .pair { display: flex; gap: 20px; margin: 26px 20px 6px } .wait h1 { font-size: 60px }
 .sparks { position: fixed; z-index: 9; pointer-events: none } .sparks i { position: absolute; width: 16px; height: 16px; margin: -8px; background: #ffc531; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; animation: spark .75s ease-out }
+
+/* four tables to lay it on; on the dark ones the wheels are drawn in gold */
+.on-parchment { background-image: url(/art/table-parchment.webp) } .on-oak { background-image: url(/art/table-oak.webp) } .on-leather { background-image: url(/art/table-leather.webp) } .on-night { background-image: url(/art/table-night.webp) }
+.dark.desk #desk { background: none } .dark .wheel { opacity: .85 } .dark .wl { background-image: url(/art/wheel-l-gold.webp) } .dark .wr { background-image: url(/art/wheel-r-gold.webp) } .dark .medal span { color: #f6e6c0 }
+.one.dark nav, .one.dark .hud, .one.dark .books nav { color: #f6e6c0 } .one.dark .here, .one.dark .books .here { color: #ffc531 }
+.mid { justify-content: center; margin-top: 4px } .mid .scroll { width: 48% }
 
 /* a leaf in the air */
 .turning { position: absolute; height: 930px; perspective: 3000px; perspective-origin: 50% 40%; z-index: 3; pointer-events: none } .turning * { animation: none !important; transition: none !important }

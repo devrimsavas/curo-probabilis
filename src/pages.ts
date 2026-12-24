@@ -1,6 +1,7 @@
 import SIGNS from './signs.json';
 import { CANDLES, CAUSES, EVENINGS, FEE, ITEMS, PRICE, QUESTIONS, REMEDY, POT_MAX, letter, personOf, remedyIn, sum, type Case, type Game, type Item, type Pot, type View } from './game';
 import { ASK, ITEM, POT, voice } from './texts';
+import { tableName } from './table';
 
 const INK = '#1d120a', RED = '#b3130c', BLUE = '#1b3f9a', GOLD = '#e0a100', PAP = '#f0ddb0';
 const signs = SIGNS as Record<string, string>;
@@ -45,7 +46,7 @@ export function spread(g: Game, note: string, saved: boolean, music: boolean, pi
 }
 
 function title(about: boolean, saved: boolean, music: boolean): Spread {
-  const small = `<div class="small"><button data-act="music"><b class="red">¶</b> Music ${music ? 'on' : 'off'}</button><button data-act="${about ? 'title' : 'about'}"><b class="red">¶</b> ${about ? 'Back' : 'About'}</button></div>`;
+  const small = `<div class="small"><button data-act="music"><b class="red">¶</b> Music ${music ? 'on' : 'off'}</button><button data-act="table"><b class="red">¶</b> ${tableName()}</button><button data-act="${about ? 'title' : 'about'}"><b class="red">¶</b> ${about ? 'Back' : 'About'}</button></div>`;
   const menu = about
     ? `<div class="about"><p>The sick come at night. Hear them, ask them, and look into a very old book. Then brew, and decide whether you dare to give it.</p><p>In the morning the raven tells you how it went.</p><p><i>For gold, and for good.</i></p><p class="fine">A game by Devrim Savas Yilmaz. A trial of five evenings. Music played on recordings from the free VCSL and VSCO&nbsp;2 libraries. Nothing in this book is medicine.</p></div>${small}`
     : `<p class="sub"><i>sive Ars Curandi, plus minus</i><br>being the practice of a beaked doctor, his cauldron, and his raven</p><div class="stack">${ribbon('Open the Shop', 'new', 'red', true)}${ribbon('Return to It', 'resume', 'blue', false, !saved)}</div>${small}<div class="hand quote">he cured me, I think</div>`;
@@ -211,6 +212,7 @@ const ICON: Record<string, string> = {
   pause: `<path d="M8 4H30M8 40H30M11 5C11 16 17 18 18 22C17 26 11 28 11 39M27 5C27 16 21 18 20 22C21 26 27 28 27 39"/><path d="M13 12H25L19 20ZM12 38C13 32 18 31 19 28C20 31 25 32 26 38Z" fill="${RED}" stroke="none"/>`,
   music: `<path d="M16 24C6 22 0 30 4 38C10 46 22 42 21 31Z" fill="${GOLD}"/><path d="M17 27L34 6M30 4L38 12M10 36L16 30"/><circle cx="13" cy="33" r="2.5" fill="${INK}"/>`,
   effects: `<path d="M19 6C8 8 10 26 4 34H34C28 26 30 8 19 6Z" fill="${GOLD}"/><path d="M19 2V6M14 34C14 42 24 42 24 34"/>`,
+  table: `<path d="M2 14L8 6H32L38 14Z" fill="${GOLD}"/><path d="M2 14H38V20H2ZM7 20V42M33 20V42M7 32H33"/>`,
   menu: `<path d="M5 42V20C5 8 14 4 19 2C24 4 33 8 33 20V42Z" fill="${BLUE}"/><path d="M19 3V42M5 42H33"/><circle cx="24" cy="26" r="2" fill="${GOLD}"/>` };
 const strikeOut = `<path d="M2 40L36 4" stroke="${RED}" stroke-width="6"/>`;
 
@@ -227,9 +229,9 @@ export function sides(g: Game, music: boolean, effects: boolean) {
   const left = medal(g.s.day + 1, 'evening', `<circle cx="42" cy="42" r="38" fill="#14275f"/><path d="M52 14A30 30 0 1 0 52 70A36 36 0 0 1 52 14Z" fill="${GOLD}"/><path d="M62 34v12M56 40h12" stroke="${PAP}" stroke-width="3"/>`)
     + medal(g.s.fame, 'good name', `<path d="M10 66L6 26L26 42L42 12L58 42L78 26L74 66Z" fill="${RED}"/><path d="M10 74H74" stroke-width="8"/><circle cx="42" cy="50" r="6" fill="${GOLD}"/>`) + purse(g.s.gold);
   const right = scroll('Pause', 'pause', 'pause', 'red') + scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)
-    + scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects) + scroll('To the Menu', 'menu', 'menu', 'red');
+    + scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects) + scroll(tableName(), 'table', 'table', 'blue') + scroll('To the Menu', 'menu', 'menu', 'red');
   return { left, right };
 }
 /** The game waits. The same menu for every screen, small ones too. */
-export const pausePage = (music: boolean, effects: boolean) => `<div class="veil"><div class="wait" role="dialog" aria-label="Pause"><h1>The Candle Waits</h1><h2>nobody grows sicker meanwhile</h2><div class="pair">${scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)}${scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects)}</div><div class="two">${ribbon('Go On', 'pause', 'blue')}${ribbon('To the Menu', 'menu', 'red', true)}</div></div></div>`;
+export const pausePage = (music: boolean, effects: boolean) => `<div class="veil"><div class="wait" role="dialog" aria-label="Pause"><h1>The Candle Waits</h1><h2>nobody grows sicker meanwhile</h2><div class="pair">${scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)}${scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects)}</div><div class="pair mid">${scroll(tableName(), 'table', 'table', 'blue')}</div><div class="two">${ribbon('Go On', 'pause', 'blue')}${ribbon('To the Menu', 'menu', 'red', true)}</div></div></div>`;
 export const table = `<div class="wheel wl"></div><div class="wheel wr"></div><i class="frame"></i><img class="mandrake" src="./art/mandrake.webp" alt="" draggable="false"><img class="hourglass" src="./art/hourglass.webp" alt="" draggable="false"><div class="hand pull">do not pull</div><div class="hand first">pay first</div>`;

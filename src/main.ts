@@ -5,6 +5,7 @@ import { FEE, Game, type Item, type Question, type State, type View } from './ga
 import { bookView, broth, pausePage, sides, spread, table } from './pages';
 import { Sound, type Place, type Tune } from './sound';
 import { stopTurn, turnLeaf } from './turn';
+import { lay, nextTable, TABLES } from './table';
 
 const KEY = 'curo-save', stage = document.getElementById('stage')!, desk = document.getElementById('desk')!, sound = new Sound();
 desk.innerHTML = table;
@@ -81,6 +82,7 @@ function act(a: string) {
     case 'pause': waiting = !waiting; sound.play('charm'); draw(); return;
     case 'about': front = 'about'; draw(); return;
     case 'music': case 'effects': sound.toggle(k); sound.play('charm'); draw(); return;
+    case 'table': nextTable(); sound.play('page', .5); draw(); return;
     case 'leaf': side = side === 'l' ? 'r' : 'l'; sound.play('page'); draw(side === 'r' ? 1 : -1); return;
     case 'go': go(x as View); return;
     case 'pick': { const same = pick === x; pick = x; if (same && bookView(x) && !upright()) { go(bookView(x)!); return; } sound.play('book', .7); if (upright()) { side = 'r'; draw(1); return; } break; }
@@ -106,7 +108,7 @@ function sparks(b: Element) {
 }
 stage.addEventListener('click', e => {
   const b = (e.target as Element).closest<HTMLElement>('[data-act]'); if (!b || (b as HTMLButtonElement).disabled) return;
-  const a = b.dataset.act!, key = e.detail === 0; if (b.matches('.rib,.scroll')) { sparks(b); if (a !== 'pause' && a !== 'music' && a !== 'effects') sound.play('charm', .35); }
+  const a = b.dataset.act!, key = e.detail === 0; if (b.matches('.rib,.scroll')) { sparks(b); if (a !== 'pause' && a !== 'music' && a !== 'effects' && a !== 'table') sound.play('charm', .35); }
   touched = place(b); act(a);
   if (key) stage.querySelector<HTMLElement>(`[data-act="${a}"]:not([disabled])`)?.focus();   // keep the place for keyboard players
 });
@@ -116,6 +118,7 @@ for (const t of ['pointerdown', 'keydown'] as const) addEventListener(t, () => s
 addEventListener('keydown', e => { if (e.key === 'Escape' && !front) act('pause'); });
 document.addEventListener('visibilitychange', () => sound.hidden(document.hidden));
 addEventListener('resize', fit);
-fit(); draw();
+lay(); fit(); draw();
 // the pictures of the next pages, fetched ahead
 for (const n of ['page-l', 'page-r', 'who-marthe', 'man', 'emblem', 'pot', 'bottle', 'morning', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
+setTimeout(() => { for (const n of [...TABLES.map(t => 'table-' + t[0]), 'wheel-l-gold', 'wheel-r-gold']) new Image().src = `./art/${n}.webp`; }, 4000);
