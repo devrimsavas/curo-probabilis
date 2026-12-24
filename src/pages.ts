@@ -1,7 +1,7 @@
 import SIGNS from './signs.json';
-import { BOOK_IDS, CANDLES, EVENINGS, FEE, FROM, ITEMS, LIBRARY, PRICE, QUESTIONS, REMEDY, POT_MAX, letter, personOf, remedyIn, sum, type BookId, type Case, type Game, type Item, type Outcome, type Pot, type View } from './game';
+import { BOOK_IDS, CANDLES, FROM, TERM, feeOf, ITEMS, LIBRARY, PRICE, QUESTIONS, REMEDY, POT_MAX, letter, personOf, remedyIn, sum, type BookId, type Case, type Game, type Item, type Outcome, type Pot, type View } from './game';
 import { CAUSAE, HOW } from './library';
-import { ASK, ITEM, POT, voice } from './texts';
+import { ASK, BANISHED, ITEM, POT, WARNING, voice } from './texts';
 import { tableName } from './table';
 
 const INK = '#1d120a', RED = '#b3130c', BLUE = '#1b3f9a', GOLD = '#e0a100', PAP = '#f0ddb0';
@@ -9,7 +9,9 @@ const signs = SIGNS as Record<string, string>;
 export const sign = (k: string, w = 62) => `<svg class="s" viewBox="0 0 62 62" style="width:${w}px;height:${w}px" aria-hidden="true">${signs[k]}</svg>`;
 const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
 const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth'];
+const nth = (n: number) => NTH[n] ?? `${n + 1}${n % 10 < 3 && Math.floor((n + 1) / 10) % 10 !== 1 ? ['st', 'nd', 'rd'][n % 10] : 'th'}`;
+const TENS = ['', 'Ten', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety', 'A Hundred'];
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 let seed = 1;
@@ -43,32 +45,36 @@ export function spread(g: Game, note: string, saved: boolean, music: boolean, pi
     case 'pot': return pot(g);
     case 'bottle': return bottle(g);
     case 'morning': return morning(g);
-    case 'end': return end(g);
+    case 'report': return report(g);
+    case 'banished': return banished(g);
   }
 }
 
 function title(about: boolean, saved: boolean, music: boolean): Spread {
   const small = `<div class="small"><button data-act="music"><b class="red">¶</b> Music ${music ? 'on' : 'off'}</button><button data-act="table"><b class="red">¶</b> ${tableName()}</button><button data-act="${about ? 'title' : 'about'}"><b class="red">¶</b> ${about ? 'Back' : 'About'}</button></div>`;
   const menu = about
-    ? `<div class="about"><p>The sick come at night. Hear them, ask them, and look into a very old book. Then brew, and decide whether you dare to give it.</p><p>In the morning the raven tells you how it went.</p><p><i>For gold, and for good.</i></p><p class="fine">A game by Devrim Savas Yilmaz. Ten evenings, three books, sixteen callers. Music played on recordings from the free VCSL and VSCO&nbsp;2 libraries. Nothing in this book is medicine.</p></div>${small}`
+    ? `<div class="about"><p>The sick come at night. Hear them, ask them, and look into a very old book. Then brew, and decide whether you dare to give it.</p><p>In the morning the raven tells you how it went.</p><p><i>For gold, and for good.</i></p><p class="fine">A game by Devrim Savas Yilmaz. The shop never closes, unless the city closes it. Music played on recordings from the free VCSL and VSCO&nbsp;2 libraries. Nothing in this book is medicine.</p></div>${small}`
     : `<p class="sub"><i>sive Ars Curandi, plus minus</i><br>being the practice of a beaked doctor, his cauldron, and his raven</p><div class="stack">${ribbon('Open the Shop', 'new', 'red', true)}${ribbon('Return to It', 'resume', 'blue', false, !saved)}</div>${small}<div class="hand quote">he cured me, I think</div>`;
   return { left: '', right: '', wide: `${img('title', 914, 'A beaked doctor offers a bottle to a man with a bandaged head, who holds out a gold coin', 'mini')}
 <div class="tmenu"><h1 class="name"><span class="red">Curo</span> <br><span class="blue">Probabilis</span></h1><svg class="orn" viewBox="0 0 462 44" fill="none" stroke="${INK}" stroke-width="4" aria-hidden="true"><path d="M40 22Q136 8 200 22M262 22Q330 36 422 22"/><circle cx="231" cy="22" r="19"/><path d="M231 3L247 32H215Z" fill="${GOLD}"/></svg>${menu}</div>` };
 }
 
 function past(g: Game) {
-  const c = g.s.cases.slice(0, g.span(g.s.day)[0]); if (!c.length) return '';
+  const c = g.s.cases.slice(0, g.s.from); if (!c.length) return '';
   const l = c[c.length - 1]; return `<div class="past">Last: ${personOf(l).name}, ${l.given ? list(l.given) || 'an empty bottle' : 'sent home'}. ${({ cured: 'Cured.', weak: 'Half cured.', dry: 'Cured, but faint.', wrong: 'Not cured.', mud: 'Never again.', sent: 'Honest.' })[l.outcome!]}</div>`;
 }
+const rich = (g: Game) => (g.case.rich ? '<div class="n"><u>Purse.</u> Heavy. Somebody of rank pays, and will hear of it.</div>' : '');
 const notes = (g: Game) => g.case.asked.map(q => `<div class="n"><u>${ASK[q].note}</u> ${g.answer(q)}</div>`).join('');
 
 function door(g: Game): Spread {
-  const p = g.person, third = !!p.third, [a, b] = g.span(g.s.day), ev = NTH[g.s.day];
+  const p = g.person, third = !!p.third, a = g.s.from, b = g.s.to, ev = nth(g.s.day);
   const [open, ...rest] = g.lament();
+  // a page has room for seven lines; a long story is written smaller
+  const full = [p.note, ...(g.case.rich ? ['x'.repeat(70)] : []), ...g.case.asked.map(q => ASK[q].note + ' ' + g.answer(q))].reduce((n, t) => n + Math.ceil(t.length / 47), 0) > 7;
   return { nav: true, hud: true,
     left: `${head('A Knock at the Door', `the ${ev} evening${b - a > 1 ? `, the ${NTH[g.s.turn - a]} caller` : ''}${g.s.day === FROM.lies && g.s.turn === a ? '. some have begun to lie' : ''}`, 48)}${img('who-' + p.id, 420, p.note, 'who')}<div class="say"><b class="red">“${g.cry()}</b> ${open} ${rest.join(' ')}”</div>`,
-    right: `${head('My Notebook', 'what they say, and what I think of it', 48)}<div class="rule"></div><div class="my"><div class="n">${p.note}</div>${notes(g)}${g.case.asked.length ? '' : past(g)}</div><div class="rule"></div>
-<div class="askhead"><h1>${third ? 'Ask her' : 'Ask'}</h1><div aria-label="${g.candles} candles left">${Array.from({ length: CANDLES }, (_, i) => candle(i < g.candles)).join('')}</div></div>
+    right: `${head('My Notebook', 'what they say, and what I think of it', 48)}<div class="rule"></div><div class="my ${full ? 'full' : ''}"><div class="n">${p.note}</div>${rich(g)}${notes(g)}${g.case.asked.length || g.case.rich ? '' : past(g)}</div><div class="rule"></div>
+<div class="askhead ${full ? 'full' : ''}"><h1>${third ? 'Ask her' : 'Ask'}</h1><div aria-label="${g.candles} candles left">${Array.from({ length: CANDLES }, (_, i) => candle(i < g.candles)).join('')}</div></div>
 ${QUESTIONS.map(q => { const used = g.case.asked.includes(q); return `<button class="ask ${used ? 'used' : ''}" data-act="ask:${q}" ${used || !g.candles ? 'disabled' : ''}><b class="red">¶</b><span>${voice(ASK[q].ask, third)}${used ? strike() : ''}</span>${rule()}</button>`; }).join('')}
 <div class="two">${ribbon('To the Books', 'go:books', 'blue')}${ribbon('To the Cauldron', 'go:pot', 'red', true)}</div>` };
 }
@@ -181,29 +187,41 @@ function bottle(g: Game): Spread {
   const p = g.person, sure = remedyIn(g.s.pot, g.known);
   return { nav: true, hud: true,
     left: `${head('The Bottle', `for ${p.name}`)}${img('bottle', 480, 'A round bottle, corked and labelled', 'who')}<p class="smell">${sure ? 'It is a remedy of the book. Whether it is the right one, the book does not say.' : 'No book of mine has ever heard of this.'}</p>`,
-    right: `${head('Do I Dare?', 'the raven looks elsewhere')}<div class="rule"></div><div class="my"><div class="n">${p.note}</div>${notes(g)}<div class="n"><u>Bottle.</u> ${cap(list(g.s.pot))}.</div></div><div class="rule"></div>
-<p class="dare">${p.third ? 'She holds out her hand.' : `${p.name} holds out a hand.`} In the other there are ${WORDS[FEE]} gold pieces. If the cure holds, there will be more. If it does not, the street will hear of it.</p>
+    right: `${head('Do I Dare?', 'the raven looks elsewhere')}<div class="rule"></div><div class="my"><div class="n">${p.note}</div>${rich(g)}${notes(g)}<div class="n"><u>Bottle.</u> ${cap(list(g.s.pot))}.</div></div><div class="rule"></div>
+<p class="dare">${p.third ? 'She holds out her hand.' : `${p.name} holds out a hand.`} In the other there are ${WORDS[feeOf(g.case)]} gold pieces. If the cure holds, there will be more. If it does not, ${g.case.rich ? 'the whole city' : 'the street'} will hear of it.</p>
 <div class="two">${ribbon('Give It', 'give', 'blue')}${ribbon('Pour It Away', 'pourback', 'red', true)}</div><button class="ask" data-act="send"><b class="red">¶</b><span>“I do not know. Go to the barber.”</span>${rule()}</button>` };
 }
 
 function morning(g: Game): Spread {
   const gold = (c: Case) => (c.gold ? `<em>${c.gold > 0 ? '+' : '−'}${Math.abs(c.gold)} gold</em>` : '');
-  const last = g.s.day + 1 >= EVENINGS.length, n = g.letters().length;
+  const n = g.letters().length, f = g.s.fame, judged = (g.s.day + 1) % TERM === 0;
   const sell = BOOK_IDS.filter(b => !g.s.books.includes(b)).sort((a, b) => LIBRARY[a].price - LIBRARY[b].price);
   const tome = (b: BookId) => `<button class="tome" data-act="tome:${b}" ${g.s.gold < LIBRARY[b].price ? 'disabled' : ''}><svg viewBox="0 0 60 74" stroke="${INK}" stroke-width="4" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M10 8L56 4V66L10 70Z" fill="${PAP}"/><path d="M4 6L50 2V64L4 68Z" fill="${b === 'B' ? '#0d6573' : '#c4511c'}"/><path d="M12 6V67"/><circle cx="31" cy="34" r="11" fill="${GOLD}"/></svg><span><b>${LIBRARY[b].title}</b><i>${LIBRARY[b].price} gold</i></span></button>`;
   const stall = `<div class="stall"><h2>${sell.length ? (g.s.fresh ? 'the bookseller counts it twice, and bows' : 'the bookseller has put up his table') : 'the bookseller has nothing left, and looks at you with respect'}</h2>${sell.map(tome).join('')}</div>`;
   return { hud: true,
-    left: `${head('Morning', 'the raven has been through the streets', 52)}${img('morning', n > 2 ? 290 : 380, 'A raven on the window sill with a sealed letter, the sun behind the towers', 'who')}${g.letters().map(c => `<div class="q news"><b class="mark">${({ cured: '✚', weak: '◐', dry: '◐', wrong: '✕', mud: '✕', sent: '–' })[c.outcome!]}</b><p>${letter(c)} ${gold(c)}</p></div>`).join('')}<p class="sub"><i>You are ${g.rank}.</i></p>`,
-    right: last ? `${head('The Shop Is Quiet', 'ten evenings are over')}<div class="rule"></div><p class="dare">The candles are down. The raven sleeps with one eye.</p><div class="two one">${ribbon('Close the Book', 'evening', 'red', true)}</div>`
-      : `${head('The Market', `you carry ${g.s.gold} gold`)}<div class="rule"></div>${ITEMS.map(k => `<button class="buy" data-act="buy:${k}" ${g.s.gold < PRICE[k] ? 'disabled' : ''}>${sign(k, 44)}<span>${ITEM[k].name}</span>${g.s.stock[k] ? tally(g.s.stock[k]) : '<i>none left</i>'}<em>${PRICE[k]} gold</em>${rule()}</button>`).join('')}${stall}<div class="two one">${ribbon('Let Evening Come', 'evening', 'blue')}</div>` };
+    left: `${head('Morning', 'the raven has been through the streets', 52)}${img('morning', n > 3 ? 200 : n > 2 ? 290 : 380, 'A raven on the window sill with a sealed letter, the sun behind the towers', 'who')}${g.letters().map(c => `<div class="q news"><b class="mark">${({ cured: '✚', weak: '◐', dry: '◐', wrong: '✕', mud: '✕', sent: '–' })[c.outcome!]}</b><p>${letter(c)} ${gold(c)}</p></div>`).join('')}<p class="sub"><i>You are ${g.rank}.</i>${f <= BANISHED + 2 && f > BANISHED ? `<br><b class="red">${f <= BANISHED + 1 ? WARNING.worse : WARNING.warn}</b> <i>At ${('' + BANISHED).replace('-', '−')} they will drive you out.</i>` : ''}</p>`,
+    right: g.banished ? `${head('Voices at the Door', 'a great many of them')}<div class="rule"></div><p class="dare">There are torches in the street, and somebody has brought a ladder. The raven is packed already.</p><p class="dare">You take the purse, the bird’s perch, and one book. There is no time to choose which.</p><div class="two one">${ribbon('By the Back Door', 'evening', 'red', true)}</div>`
+      : `${head('The Market', `you carry ${g.s.gold} gold`)}<div class="rule"></div>${ITEMS.map(k => `<button class="buy" data-act="buy:${k}" ${g.s.gold < PRICE[k] ? 'disabled' : ''}>${sign(k, 44)}<span>${ITEM[k].name}</span>${g.s.stock[k] ? tally(g.s.stock[k]) : '<i>none left</i>'}<em>${PRICE[k]} gold</em>${rule()}</button>`).join('')}${stall}<div class="two one">${ribbon(judged ? 'Hear the City' : 'Let Evening Come', 'evening', judged ? 'red' : 'blue')}</div>` };
 }
 
-function end(g: Game): Spread {
-  const c = g.s.cases, cured = c.filter(x => x.outcome === 'cured').length, all = c.length;
-  const say = cured === all ? 'Not one of them is ill. The barber has asked who taught you.' : cured >= all * .75 ? 'The others have moved to another parish, some of them on foot.' : cured >= all * .4 ? 'The others tell it differently.' : 'Most of them cross the street when they see the beak.';
+const ways = (n: number, all: number) => (n === all ? 'Not one of them is ill. The barber has asked who taught you.' : n >= all * .75 ? 'The others have moved to another parish, some of them on foot.' : n >= all * .4 ? 'The others tell it differently.' : 'Most of them cross the street when they see the beak.');
+const marks = (n: number, all: number) => `<span class="marks">${'✚'.repeat(Math.min(n, 7))}${n > 7 ? '…' : ''}</span><em>${n} of ${all}</em>`;
+
+/** Every ten evenings the city says what it thinks. */
+function report(g: Game): Spread {
+  const c = g.term(), cured = c.filter(x => x.outcome === 'cured').length, all = g.past(), total = all.filter(x => x.outcome === 'cured').length, tens = (g.s.day + 1) / TERM;
+  const rows = g.known.map(k => { const m = c.filter(x => x.cause === k); return m.length ? `<div class="tale kind">${sign(k, 40)}<b>${CAUSAE[k][0].replace('.', '')}</b>${marks(m.filter(x => x.outcome === 'cured').length, m.length)}${rule()}</div>` : ''; }).join('');
+  const other = c.filter(x => !g.known.includes(x.cause)).length;
+  return { hud: true,
+    left: `${head(`${TENS[tens] ?? g.s.day + 1} Evenings`, 'as the city tells it, of the last ten', 52)}<div class="rule"></div>${rows}${other ? `<p class="sub"><i>${cap(WORDS[other] ?? '' + other)} came with a pain that no book of yours knows.</i></p>` : ''}`,
+    right: `${head('You Are', '')}<h1 class="rank red">${g.rank}</h1><div class="rule"></div><p class="dare">${cured} of ${c.length} were cured. ${ways(cured, c.length)}</p>${tens > 1 ? `<p class="dare">Since you opened the shop: ${total} of ${all.length}.</p>` : ''}<p class="dare">There are <b>${g.s.gold} gold</b> in the purse, and ${WORDS[g.s.books.length]} learned book${g.s.books.length > 1 ? 's' : ''} on the shelf.</p><div class="hand lover">${tens % 2 ? 'you know the head now, and perhaps the teeth.<br>and still you have not asked about the heart.' : 'they praise you, and you believe them.<br>I did, too. look at the wheel.'}</div><div class="two one">${ribbon('Go On', 'evening', 'blue')}</div>` };
+}
+
+function banished(g: Game): Spread {
+  const all = g.past(), n = all.filter(x => x.outcome === 'cured').length;
   return {
-    left: `${head('Ten Evenings', 'as the city tells it', 52)}<div class="rule"></div><div class="city">${c.map(x => `<div class="tale"><b>${personOf(x).name}</b>${sign(x.cause, 32)}<em>${FATE[x.outcome!].split(' ')[0]}</em>${rule()}</div>`).join('')}</div>`,
-    right: `${head('You Are', '')}<h1 class="rank red">${g.rank}</h1><div class="rule"></div><p class="dare">${cured} of ${all} were cured. ${say}</p><p class="dare">You close the shop with <b>${g.s.gold} gold</b> in the purse, and ${WORDS[g.s.books.length]} learned book${g.s.books.length > 1 ? 's' : ''} on the shelf.</p><div class="hand lover">you know the head now, and perhaps the teeth.<br>and still you have not asked about the heart.</div><div class="two">${ribbon('Open Again', 'new', 'red')}${ribbon('Close the Door', 'title', 'blue', true)}</div>` };
+    left: `${head('Driven Out', `on the ${nth(g.s.day)} morning`, 56)}${img('banished', 500, 'The doctor with his sack before the shut gate of the city, torches and forks above the wall', 'who')}<p class="smell">The gate is shut. It has never been shut so quickly.</p>`,
+    right: `${head('What Is Left', 'told on the road')}<div class="rule"></div><p class="dare">${n ? `${n} of ${all.length} were cured, and not one of them has come to the wall to say so.` : `${cap(WORDS[all.length] ?? '' + all.length)} came, and nobody was cured. It is a kind of record.`}</p><p class="dare">You carry <b>${g.s.gold} gold</b>, and a raven who will not speak to you.</p><p class="dare">There are other cities. They have heads, too, and they have not heard of you.</p><div class="hand lover">it happened to me in four cities.<br>the fifth one was this.</div><div class="two">${ribbon('Another City', 'new', 'red')}${ribbon('Close the Book', 'title', 'blue', true)}</div>` };
 }
 
 /* ---- the old book under the game: what I have on the left, the menu on the right ---- */

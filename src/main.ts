@@ -1,7 +1,7 @@
 import '@fontsource/im-fell-english/latin-400.css';
 import '@fontsource/im-fell-english/latin-400-italic.css';
 import './style.css';
-import { FEE, Game, LIBRARY, type BookId, type Item, type Question, type State, type View } from './game';
+import { feeOf, Game, LIBRARY, type BookId, type Item, type Question, type State, type View } from './game';
 import { bookView, broth, pausePage, sides, spread, table } from './pages';
 import { Sound, type Place, type Tune } from './sound';
 import { PEOPLE } from './texts';
@@ -12,7 +12,7 @@ const KEY = 'curo-save', stage = document.getElementById('stage')!, desk = docum
 desk.innerHTML = table;
 let game = new Game(), note = '', side: 'l' | 'r' = 'l', front: 'title' | 'about' | null = 'title', waiting = false, pick = 'index', shown = -1;
 
-function load(): State | undefined { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as State | null; return s && s.view !== 'end' && Array.isArray(s.cases) ? s : undefined; } catch { return undefined; } }
+function load(): State | undefined { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as State | null; return s && s.view !== 'banished' && Array.isArray(s.cases) ? s : undefined; } catch { return undefined; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(game.s)); } catch { /* private window */ } }
 
 /** Who knocked first in the last game, so that a new game begins with somebody else. */
@@ -36,7 +36,7 @@ function fit() {
 
 const NAV: [string, View[], string][] = [['go:door', ['door'], 'the patient'], ['go:books', ['books', 'cases', 'man', 'liber', 'causae'], 'the books'], ['go:pot', ['pot', 'bottle'], 'the cauldron']];
 /** The order of the leaves: later views lie further on in the book. */
-const LEAVES: View[] = ['title', 'about', 'door', 'books', 'cases', 'man', 'liber', 'causae', 'pot', 'bottle', 'morning', 'end'];
+const LEAVES: View[] = ['title', 'about', 'door', 'books', 'cases', 'man', 'liber', 'causae', 'pot', 'bottle', 'morning', 'report', 'banished'];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** `turn`: 1 on, -1 back, 'leaf' by the order of the views, 0 at once. */
@@ -100,8 +100,8 @@ function act(a: string) {
     case 'pour': game.pour(); sound.play('page'); break;
     case 'pourback': game.pour(); go('pot'); return;
     case 'buy': if (game.buy(x as Item)) { draw(); save(); coins(1, touched, false); return; } break;
-    case 'give': case 'send': { game[k](); side = 'l'; const door = game.s.view === 'door'; sound.play('page'); draw('leaf'); save(); if (k === 'give') coins(FEE, touched, true, .1); if (door) sound.play('knock', .8, .9); else news(); return; }
-    case 'evening': game.evening(); side = 'l'; draw('leaf'); save(); if (game.s.view === 'door') evening(); else sound.play('page'); return;
+    case 'give': case 'send': { const fee = feeOf(game.case); game[k](); side = 'l'; const door = game.s.view === 'door'; sound.play('page'); draw('leaf'); save(); if (k === 'give') coins(fee, touched, true, .1); if (door) sound.play('knock', .8, .9); else news(); return; }
+    case 'evening': game.evening(); side = 'l'; draw('leaf'); save(); if (game.s.view === 'door') evening(); else { sound.play('page'); if (game.s.view === 'banished') sound.play('evening', .7, .5); } return;
   }
   draw(); save();
 }
@@ -126,5 +126,5 @@ document.addEventListener('visibilitychange', () => sound.hidden(document.hidden
 addEventListener('resize', fit);
 lay(); fit(); draw();
 // the pictures of the next pages, fetched ahead
-for (const n of ['page-l', 'page-r', 'man', 'emblem', 'emblem-b', 'emblem-c', 'pot', 'bottle', 'morning', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
+for (const n of ['page-l', 'page-r', 'man', 'emblem', 'emblem-b', 'emblem-c', 'pot', 'bottle', 'morning', 'banished', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
 setTimeout(() => { for (const n of [...PEOPLE.map(p => 'who-' + p.id), ...TABLES.map(t => 'table-' + t[0]), 'wheel-l-gold', 'wheel-r-gold']) new Image().src = `./art/${n}.webp`; }, 4000);

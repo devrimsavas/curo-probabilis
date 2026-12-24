@@ -156,8 +156,10 @@ export const CLUES: Record<Exclude<Cause, HeadCause>, string[]> = {
     '[My|His] cousin wore a fur to church. Since then nothing looks straight.', '[I see|He sees] very well what lies on other people’s plates.'],
 };
 /** Some come back, and remember how it went. */
-export const AGAIN = { cured: '[You mended me|You mended my boy] once, so here [I am|we are] again.', weak: 'You mended one half. Now it is the other half.', dry: 'The last bottle worked, and I had to be carried home.',
-  wrong: 'I swore [I|we] would not come back. Here [I am|we are].', mud: '[I am|He is] no longer green, thank you for asking.', sent: 'The barber has nothing left to take. You, at least, were honest.' };
+export const AGAIN: Record<string, string[]> = { cured: ['[You mended me|You mended my boy] once, so here [I am|we are] again.', 'It is another matter this time, Master. The last one never came back.', 'I have told the whole street about you. That is why I had to wait.'],
+  weak: ['You mended one half. Now it is the other half.', 'Last time it nearly worked, and nearly is a long word at night.'], dry: ['The last bottle worked, and I had to be carried home.', 'More gently this time, Master. My heart remembers you.'],
+  wrong: ['I swore [I|we] would not come back. Here [I am|we are].', 'My neighbours have a wager on you. I have put money on the other side.'],
+  mud: ['[I am|He is] no longer green, thank you for asking.', 'The children still call [me|him] the frog.'], sent: ['The barber has nothing left to take. You, at least, were honest.', 'You sent [me|us] away once. The barber sent [me|us] back.'] };
 
 export const ASK: Record<Question, { ask: string; note: string }> = {
   drink: { ask: 'What [do you|does he] eat and drink?', note: 'Table.' },
@@ -263,7 +265,10 @@ export const LETTER = {
 };
 
 export const RANK: [number, string][] = [[-99, 'a danger to the public'], [-1, 'nobody in particular'], [2, 'spoken of in two streets'],
-  [5, 'a name in the market'], [9, 'the doctor of this city'], [14, 'whispered of in other cities'], [18, 'the reason why barbers weep']];
+  [5, 'a name in the market'], [9, 'the doctor of this city'], [14, 'whispered of in other cities'], [18, 'the reason why barbers weep'], [28, 'sent for by bishops'], [40, 'a legend with a beak']];
+/** Below this name the city shuts its gate. */
+export const BANISHED = -5;
+export const WARNING = { warn: 'Somebody has thrown a cabbage at the door.', worse: 'They are counting their torches.' };
 
 export const HEART = ['The ink is warm here. You take your finger away.', 'No letter. But there was one: the parchment is scraped.',
   'Something turns, very small, like a key in another house.'];
