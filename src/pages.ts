@@ -3,7 +3,8 @@ import { BOOK_IDS, CANDLES, DUES, FROM, TERM, feeOf, ITEMS, LIBRARY, PRICE, QUES
 import { CAUSAE, HOW } from './library';
 import { finalPage, palacePage, stonePage, tally as points, wheelPage } from './ending';
 import { score } from './score';
-import { ICON as SIGNAL, NEWS, STALL, STALLS, view } from './events';
+import { ICON as SIGNAL, NEWS, STALL, STALLS } from './events';
+import { puppet, raven, strongest, tasteOf } from './puppet';
 import { CLUE } from './wheel';
 import { ASK, BANISHED, ITEM, POT, WARNING, voice } from './texts';
 import { tableName } from './table';
@@ -36,17 +37,17 @@ const list = (p: Pot) => ITEMS.filter(k => p[k]).map(k => `${ITEM[k].name} ${WOR
 
 export interface Spread { left: string; right: string; wide?: string; nav?: boolean; hud?: boolean }
 
-export function spread(g: Game, note: string, saved: boolean, music: boolean, pick: string, best = ''): Spread {
+export function spread(g: Game, note: string, saved: boolean, music: boolean, pick: string, best = '', talk = 0, mood: '' | 'no' | 'yes' = ''): Spread {
   seed = 1 + g.s.turn * 7 + g.s.day;
   switch (g.s.view) {
     case 'title': case 'about': return title(g.s.view === 'about', saved, music, best);
-    case 'door': return door(g);
+    case 'door': return door(g, talk);
     case 'books': return books(g, pick);
     case 'cases': return cases(g);
     case 'man': return man(g, note);
     case 'liber': return liber(g);
     case 'causae': return causae(g, note);
-    case 'pot': return pot(g);
+    case 'pot': return pot(g, mood);
     case 'bottle': return bottle(g);
     case 'morning': return morning(g);
     case 'report': return report(g);
@@ -75,13 +76,13 @@ function past(g: Game) {
 const rich = (g: Game) => (g.case.rich ? '<div class="n"><u>Purse.</u> Heavy. Somebody of rank pays, and will hear of it.</div>' : g.case.twin ? '<div class="n"><u>Two pains.</u> One bottle for both of them.</div>' : '');
 const notes = (g: Game) => g.case.asked.map(q => `<div class="n"><u>${ASK[q].note}</u> ${g.answer(q)}</div>`).join('');
 
-function door(g: Game): Spread {
+function door(g: Game, talk: number): Spread {
   const p = g.person, third = !!p.third, a = g.s.from, b = g.s.to, ev = nth(g.s.day);
   const [open, ...rest] = g.lament();
   // a page has room for seven lines; a long story is written smaller
   const full = [p.note, ...(g.case.rich ? ['x'.repeat(70)] : g.case.twin ? ['x'.repeat(45)] : []), ...g.case.asked.map(q => ASK[q].note + ' ' + g.answer(q))].reduce((n, t) => n + Math.ceil(t.length / 47), 0) > 7;
   return { nav: true, hud: true,
-    left: `${head('A Knock at the Door', `the ${ev} evening${b - a > 1 ? `, the ${NTH[g.s.turn - a]} caller` : ''}${g.s.day === FROM.lies && g.s.turn === a ? '. some have begun to lie' : g.case.twin && !g.s.cases.slice(0, g.s.turn).some(c => c.twin) ? '. this one brings two pains' : g.s.event ? '. ' + NEWS[g.s.event].tonight : ''}`, 48)}<div class="window">${img('who-' + p.id, 420, p.note, 'who')}${view(g.s.event)}</div><div class="say"><b class="red">“${g.cry()}</b> ${open} ${rest.join(' ')}”</div>`,
+    left: `${head('A Knock at the Door', `the ${ev} evening${b - a > 1 ? `, the ${NTH[g.s.turn - a]} caller` : ''}${g.s.day === FROM.lies && g.s.turn === a ? '. some have begun to lie' : g.case.twin && !g.s.cases.slice(0, g.s.turn).some(c => c.twin) ? '. this one brings two pains' : g.s.event ? '. ' + NEWS[g.s.event].tonight : ''}`, 48)}${puppet(p.id, p.note, { cause: g.case.cause, lying: !!g.case.lie, talks: talk, event: g.s.event })}<div class="say"><b class="red">“${g.cry()}</b> ${open} ${rest.join(' ')}”</div>`,
     right: `${head('My Notebook', 'what they say, and what I think of it', 48)}<div class="rule"></div><div class="my ${full ? 'full' : ''}"><div class="n">${p.note}</div>${rich(g)}${notes(g)}${g.case.asked.length || g.case.rich || g.case.twin ? '' : past(g)}</div><div class="rule"></div>
 <div class="askhead ${full ? 'full' : ''}"><h1>${third ? 'Ask her' : 'Ask'}</h1><div aria-label="${g.candles} candles left">${Array.from({ length: CANDLES }, (_, i) => candle(i < g.candles)).join('')}</div></div>
 ${QUESTIONS.map(q => { const used = g.case.asked.includes(q); return `<button class="ask ${used ? 'used' : ''}" data-act="ask:${q}" ${used || !g.candles ? 'disabled' : ''}><b class="red">¶</b><span>${voice(ASK[q].ask, third)}${used ? strike() : ''}</span>${rule()}</button>`; }).join('')}
@@ -176,7 +177,7 @@ function causae(g: Game, note: string): Spread {
 <p class="whisper told ${note ? 'loud' : ''}" aria-live="polite">${note || 'touch a sign, and it says its name'}</p><div class="q salt">${touch('salt', sign('salt', 58))}<p>To the aged add of this <b class="red">i</b>, whatever the evil, lest the heart run dry.</p></div><div class="hand lover">${g.learned ? CLUE[g.s.open] : t.hand}</div>` };
 }
 
-const LIQUID: Record<Item, string> = { honey: '#e0a100', snow: '#2f74d8', willow: '#7a3d12', vinegar: '#b3130c', garlic: '#efe2b8', pepper: '#4a3a20', thyme: '#1f7a3a', salt: '#cfe0ea' };
+export const LIQUID: Record<Item, string> = { honey: '#e0a100', snow: '#2f74d8', willow: '#7a3d12', vinegar: '#b3130c', garlic: '#efe2b8', pepper: '#4a3a20', thyme: '#1f7a3a', salt: '#cfe0ea' };
 export function broth(g: Game) {
   const n = sum(g.s.pot), last = g.s.last, two = g.case.twin && pairIn(g.s.pot, g.known), r = two || remedyIn(g.s.pot, g.known);
   const line = !n ? POT.empty : r ? (g.s.pot.salt === 1 ? POT.salted : two ? POT.rings : g.case.twin ? POT.half : POT.ring) : n >= POT_MAX ? POT.full : ITEM[last!].smell;
@@ -189,12 +190,17 @@ ${sw('M236 318C196 284 262 262 230 226C214 206 224 186 244 190C256 194 252 208 2
 }
 const shelf = `<svg class="plank" viewBox="0 0 606 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 3Q150 0 300 4T603 3L599 20Q300 23 7 20Z" fill="#6b3614" stroke="${INK}" stroke-width="5"/><path d="M30 12Q120 9 210 12M330 12Q420 15 560 11" fill="none" stroke="${INK}" stroke-width="2.5"/></svg>`;
 
-function pot(g: Game): Spread {
+/** The bottle is empty in four seconds. The left page shows how it went down. */
+export function sip(g: Game): string {
+  const p = g.person, k = strongest(g.s.pot);
+  return `${head('The Bottle', `for ${p.name}`)}${puppet(p.id, p.note, { taste: k, glass: LIQUID[k], event: g.s.event })}<div class="gulp"><p class="smell">${p.third ? 'His mother tastes it first. One never knows.' : `${p.name} looks at it, and then at you. Down it goes.`}</p><p class="smell">${tasteOf(k)}</p></div>`;
+}
+function pot(g: Game, mood: '' | 'no' | 'yes'): Spread {
   const n = sum(g.s.pot), jar = (k: Item) => `<button class="jar" data-act="add:${k}" ${g.s.stock[k] && n < POT_MAX ? '' : 'disabled'} aria-label="${ITEM[k].name}, ${g.s.stock[k]} left">${img('jar-' + k, 146, '')}</button>`;
   const label = (k: Item) => `<div>${ITEM[k].name}${g.s.stock[k] ? tally(g.s.stock[k]) : '<span class="none">none left</span>'}</div>`;
   const row = (r: readonly Item[]) => `<div class="jars">${r.map(jar).join('')}</div>${shelf}<div class="names">${r.map(label).join('')}</div>`;
   return { nav: true, hud: true,
-    left: `${head('The Cauldron', `for ${g.person.name}${g.person.old ? ', who is old' : ''}`)}<div class="potbox">${img('pot', 548, 'A cauldron over a fire, a raven on the iron bar above it')}${brew(g)}</div><p class="smell" aria-live="polite">${broth(g).line}</p>`,
+    left: `${head('The Cauldron', `for ${g.person.name}${g.person.old ? ', who is old' : ''}`)}<div class="potbox">${img('pot-bare', 548, 'A cauldron over a fire, a raven on the iron bar above it')}${raven(mood)}${brew(g)}</div><p class="smell" aria-live="polite">${broth(g).line}</p>`,
     right: `${head('My Shelf', 'one touch, one measure')}<div class="rule"></div>${row(ITEMS.slice(0, 4))}${row(ITEMS.slice(4))}<div class="rule"></div><div class="my"><div class="n">${n ? 'In the pot: ' + list(g.s.pot) + '.' : 'Nothing in the pot yet.'}</div></div>
 <div class="two">${ribbon('Bottle It', 'go:bottle', 'blue', false, !n)}${!n && (g.s.day || !ITEMS.some(k => g.s.stock[k])) ? ribbon('Send Them Home', 'send', 'red', true) : ribbon('Pour It Out', 'pour', 'red', true, !n)}</div>` };
 }

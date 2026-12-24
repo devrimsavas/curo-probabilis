@@ -202,6 +202,11 @@ export class Game {
     if (!this.s.stock[k] || sum(this.s.pot) >= POT_MAX) return false;
     this.s.stock[k]--; this.s.pot[k] = (this.s.pot[k] ?? 0) + 1; this.s.last = k; return true;
   }
+  /** Can this pot still become a remedy of my books? */
+  get hopeful() {
+    const p = this.s.pot, within = (r: Pot) => ITEMS.every(k => k === 'salt' || (p[k] ?? 0) <= (r[k] ?? 0)), mine = this.known;
+    return mine.some(c => within(REMEDY[c])) || (!!this.case.twin && PAIRS.some(([a, b]) => mine.includes(a) && mine.includes(b) && within(both(a, b))));
+  }
   pour() { this.s.pot = {}; this.s.last = undefined; }
   private pay(n: number) { if (this.s.gold < n) return false; this.s.gold -= n; this.s.spent += n; return true; }
   /** Today's price. News in the city moves the stalls. */

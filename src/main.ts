@@ -2,7 +2,7 @@ import '@fontsource/im-fell-english/latin-400.css';
 import '@fontsource/im-fell-english/latin-400-italic.css';
 import './style.css';
 import { feeOf, Game, LIBRARY, type BookId, type Item, type Question, type State, type View } from './game';
-import { bookView, broth, finger, lessonNote, pausePage, sides, spread, table } from './pages';
+import { bookView, broth, finger, lessonNote, LIQUID, pausePage, sides, sip, spread, table } from './pages';
 import { Sound, type Place, type Tune } from './sound';
 import { ITEM, PEOPLE } from './texts';
 import { lesson } from './teach';
@@ -11,6 +11,7 @@ import { score } from './score';
 import { corner, MIDDLE, ROAD } from './wheel';
 import type { Stall } from './events';
 import { CHAPTERS, CITIES, guidePage, letterPage, PLAIN, tell } from './guide';
+import { strongest } from './puppet';
 import { stopTurn, turnLeaf } from './turn';
 import { lay, nextTable, TABLES } from './table';
 
@@ -51,11 +52,14 @@ const NAV: [string, View[], string][] = [['go:door', ['door'], 'the patient'], [
 const LEAVES: View[] = ['title', 'about', 'fair', 'door', 'books', 'cases', 'man', 'wheel', 'liber', 'causae', 'pot', 'bottle', 'morning', 'report', 'banished', 'stone', 'palace', 'final'];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
+/** For the next drawing only: how many words the caller speaks, and what the raven thinks of the brew. */
+let talk = 0, mood: '' | 'no' | 'yes' = '', spoken = '';
 /** `turn`: 1 on, -1 back, 'leaf' by the order of the views, 0 at once. */
 function draw(turn: 0 | 1 | -1 | 'leaf' = 0) {
   const old = stage.querySelector<HTMLElement>('.book'); stopTurn();
+  if (game.s.view === 'door' && !front && guide === null) { const now = `${game.s.day}.${game.s.turn}`; if (now !== spoken) { spoken = now; talk = 9; } }
   const real = game.s.view; if (front && front !== 'letter') game.s.view = front;
-  const p = guide !== null ? guidePage(game, guide) : front === 'letter' ? letterPage(game) : spread(game, note, !!load(), sound.music, pick, best() && `${best()!.total}, ${best()!.title}`), v = guide !== null ? 'guide' : front === 'letter' ? 'letter' : game.s.view; game.s.view = real;
+  const p = guide !== null ? guidePage(game, guide) : front === 'letter' ? letterPage(game) : spread(game, note, !!load(), sound.music, pick, best() && `${best()!.total}, ${best()!.title}`, talk, mood), v = guide !== null ? 'guide' : front === 'letter' ? 'letter' : game.s.view; game.s.view = real;
   const last = guide === null || guide === CHAPTERS.length - 1;
   const nav = guide !== null ? `<nav>${CHAPTERS.map((t, i) => `<button data-act="chapter:${i}" class="${i === guide ? 'here' : ''}">${t}</button>`).join('')}</nav>` : p.nav ? `<nav>${NAV.map(([a, on, t]) => `<button data-act="${a}" class="${on.includes(v as View) ? 'here' : ''}">${t}</button>`).join('')}</nav>` : '';
   const hud = guide !== null ? '<div class="hud shut"><button data-act="guide">close the book</button></div>' : p.hud ? `<div class="hud"><span>evening ${game.s.day + 1}</span><span class="g"><b>${game.s.gold}</b> gold</span><span>good name <b>${game.s.fame}</b></span><button data-act="guide">guide</button><button data-act="pause">menu</button></div>` : '';
@@ -63,7 +67,7 @@ function draw(turn: 0 | 1 | -1 | 'leaf' = 0) {
   stage.innerHTML = (p.wide ? `<div class="book wide ${v}">${p.wide}</div>`
     : `<div class="book ${v === 'wheel' || v === 'stone' ? 'at-' + v : v} side-${side}"><section class="page l">${p.left}</section><section class="page r">${p.right}</section>${nav}${hud}<button class="leaf" data-act="leaf">${side === 'l' || !last ? 'turn the page' : 'turn back'}</button></div>`)
     + (front ? '' : `<aside class="have" ${waiting ? 'inert' : ''}>${m.left}</aside><aside class="menu" ${waiting ? 'inert' : ''}>${m.right}</aside>`) + (waiting ? pausePage(sound.music, sound.effects) : '');
-  teach();
+  talk = 0; mood = ''; teach();
   const tune: Tune = v === 'pot' || v === 'bottle' || v === 'fair' ? 'cauldron-dance' : ['door', 'man', 'liber', 'causae', 'guide', 'letter', 'wheel', 'stone'].includes(v) ? 'candle-hours' : 'the-beaked-doctor';
   const place: Place = v === 'pot' ? 'fire' : '';
   sound.scene(tune, place, waiting);
@@ -132,7 +136,7 @@ function act(a: string) {
     case 'pick': { const same = pick === x; pick = x; if (same && bookView(game, x) && !upright()) { act('open:' + x); return; } sound.play('book', .7); if (upright()) { side = 'r'; draw(1); return; } break; }
     case 'open': if (x === 'guide') { act('guide'); return; } if (x in LIBRARY) game.s.open = x as BookId; go(bookView(game, x) as View); return;
     case 'tome': if (game.buyBook(x as BookId)) { draw(); save(); sound.play('book'); coins(LIBRARY[x as BookId].price, touched, false); return; } break;
-    case 'ask': if (game.ask(x as Question)) sound.play('note-salt', .35); break;
+    case 'ask': if (game.ask(x as Question)) { sound.play('note-salt', .35); talk = 5; } break;
     case 'heart': if (game.learned) { game.s.called = true; go('wheel'); return; } note = game.touchHeart(); sound.play('note-willow', .4); side = 'r'; break;
     case 'note': game.s.open = x as BookId; go('causae'); if (upright()) { side = 'r'; draw(); } return;
     case 'visit': { const was = game.s.gold; if (game.visit(x as Stall, c => PLAIN[c], i => ITEM[i].name)) { side = 'r'; draw(); save(); coins(was - game.s.gold, touched, false); sound.play(x === 'eel' ? 'charm' : 'ring', .5, .4); } return; }
@@ -143,11 +147,15 @@ function act(a: string) {
     case 'look': note = ABOVE; sound.play('note-salt', .4); break;
     case 'crown': record(); game.s.view = 'final'; note = ''; side = 'l'; draw(1); save(); triumph(); return;
     case 'shut': note = game.stall().includes(x as BookId) ? 'The bookseller has it. He comes to the market in the morning.' : 'The place is dark. The book is lost, but lost books come to light.'; break;
-    case 'add': { const was = broth(game).ring; if (game.add(x as Item)) { sound.play('note-' + x); if (!was && broth(game).ring) sound.play('ring', .8, .25); } break; }
+    case 'add': {
+      const was = broth(game).ring, hope = game.hopeful, from = stage.querySelector<HTMLElement>(`[data-act="add:${x}"] img`)?.getBoundingClientRect(); if (!game.add(x as Item)) return;
+      const now = broth(game).ring; mood = now && !was ? 'yes' : hope && !game.hopeful ? 'no' : ''; draw(); save(); tip(x as Item, from); sound.play('note-' + x, 1, still.matches ? 0 : .3); if (!was && now) sound.play('ring', .8, .55); return;
+    }
     case 'pour': game.pour(); sound.play('page'); break;
     case 'pourback': game.pour(); go('pot'); return;
     case 'buy': if (game.buy(x as Item)) { draw(); save(); coins(1, touched, false); return; } break;
-    case 'give': case 'send': { const fee = feeOf(game.case); game[k](); side = 'l'; const door = game.s.view === 'door'; sound.play('page'); draw('leaf'); save(); if (k === 'give') coins(fee, touched, true, .1); if (door) sound.play('knock', .8, .9); else news(); return; }
+    case 'give': if (!still.matches && !drinking) { drink(); return; }   // falls through, when the bottle is empty
+    case 'send': { const fee = feeOf(game.case); game[k](); side = 'l'; const door = game.s.view === 'door'; sound.play('page'); draw('leaf'); save(); if (k === 'give') coins(fee, touched, true, .1); if (door) sound.play('knock', .8, .9); else news(); return; }
     case 'evening': if (!taught && game.s.day >= 1) setTaught(true); game.evening(); if (game.s.view === 'banished') record(); side = 'l'; draw('leaf'); save(); if (game.s.view === 'door') evening(); else { sound.play('page'); if (game.s.view === 'banished') sound.play('evening', .7, .5); } return;
   }
   draw(); save();
@@ -189,6 +197,30 @@ function triumph() {
   }
 }
 
+/** A jar flies over the cauldron, and tips. On a phone the cauldron is on the other page: there it tips where it stands. */
+function tip(k: Item, from?: DOMRect) {
+  if (still.matches || !from) return;
+  const to = [...stage.querySelectorAll('.brew ellipse')].map(e => e.getBoundingClientRect()).find(r => r.width), size = from.width, jar = document.createElement('img'); jar.src = `./art/jar-${k}.webp`; jar.className = 'flying';
+  jar.style.cssText = `left:${from.left}px;top:${from.top}px;width:${size}px`; document.body.append(jar);
+  const x = to ? to.left + to.width * (.42 + Math.random() * .16) - from.left - size / 2 : 0, y = to ? to.top - size * .95 - from.top : -size * .4, turn = to ? -118 : -100, ms = to ? 760 : 520;
+  jar.animate([{ transform: 'none' }, { transform: `translate(${x * .55}px,${y - 60}px) rotate(-14deg)`, offset: .28 }, { transform: `translate(${x}px,${y}px) rotate(-20deg)`, offset: .46 }, { transform: `translate(${x}px,${y}px) rotate(${turn}deg)`, offset: .6 }, { transform: `translate(${x}px,${y}px) rotate(${turn}deg)`, offset: .8, opacity: 1 }, { transform: `translate(${x}px,${y - 30}px) rotate(-40deg)`, opacity: 0 }], { duration: ms, easing: 'steps(14)', fill: 'both' }).finished.then(() => jar.remove(), () => jar.remove());
+  if (to) splash(to.left + to.width / 2, to.top + to.height * .4, to.width, LIQUID[k], ms * .6);
+}
+function splash(x: number, y: number, w: number, c: string, wait: number) {
+  for (let i = 0; i < 9; i++) {
+    const d = document.createElement('i'), s = w * (.03 + Math.random() * .035), dx = (Math.random() - .5) * w * .8, up = w * (.12 + Math.random() * .26); d.className = 'drop'; d.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s * 1.25}px;background:${c}`; document.body.append(d);
+    d.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 0 }, { transform: `translate(${dx * .6}px,${-up}px)`, opacity: 1, offset: .45 }, { transform: `translate(${dx}px,${w * .02}px) scale(.8)`, opacity: 1, offset: .95 }, { transform: `translate(${dx}px,${w * .03}px) scale(1.5,.2)`, opacity: 0 }], { duration: 430 + Math.random() * 170, delay: wait + i * 14, easing: 'steps(9)', fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
+  }
+}
+/** The caller drinks. The page waits for it; a touch anywhere is a doctor in a hurry. */
+let drinking = 0;
+function drink() {
+  const b = stage.querySelector<HTMLElement>('.book.bottle'), l = b?.querySelector<HTMLElement>('.page.l'); if (!b || !l) return;
+  l.innerHTML = sip(game); b.classList.remove('side-r'); b.classList.add('side-l', 'drinking'); sound.play('page', .5); sound.play('note-' + strongest(game.s.pot), .8, 2.05);
+  drinking = window.setTimeout(swallowed, 4300);
+}
+function swallowed() { if (!drinking) return; clearTimeout(drinking); act('give'); drinking = 0; }
+
 /** A few golden sparks where a ribbon or a scroll was touched. */
 function sparks(b: Element) {
   const r = b.getBoundingClientRect(), box = document.createElement('div'); box.className = 'sparks'; box.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
@@ -196,6 +228,7 @@ function sparks(b: Element) {
   document.body.append(box); setTimeout(() => box.remove(), 1000);
 }
 stage.addEventListener('click', e => {
+  if (drinking) { swallowed(); return; }
   const b = (e.target as Element).closest<HTMLElement>('[data-act]'); if (!b || (b as HTMLButtonElement).disabled) return;
   const a = b.dataset.act!, key = e.detail === 0; if (b.matches('.rib,.scroll')) { sparks(b); if (a !== 'pause' && a !== 'music' && a !== 'effects' && a !== 'table') sound.play('charm', .35); }
   touched = place(b); act(a);
@@ -204,11 +237,11 @@ stage.addEventListener('click', e => {
 // a soft bell under the pointer
 stage.addEventListener('pointerover', e => { const b = (e.target as Element).closest('.rib:not(:disabled),.scroll'); if (b && !still.matches && e.pointerType === 'mouse' && !b.contains(e.relatedTarget as Node | null)) sound.play('charm', .14); });
 for (const t of ['pointerdown', 'keydown'] as const) addEventListener(t, () => sound.start(), { capture: true });
-addEventListener('keydown', e => { if (e.key === 'Escape' && guide !== null) act('guide'); else if (e.key === 'Escape' && !front) act('pause'); });
+addEventListener('keydown', e => { if (drinking) { swallowed(); return; } if (e.key === 'Escape' && guide !== null) act('guide'); else if (e.key === 'Escape' && !front) act('pause'); });
 document.addEventListener('visibilitychange', () => sound.hidden(document.hidden));
 stage.addEventListener('load', point, true);   // a late picture moves the page under the finger
 addEventListener('resize', () => { fit(); draw(); });
 lay(); fit(); draw();
 // the pictures of the next pages, fetched ahead
-for (const n of ['page-l', 'page-r', 'city', 'man', 'emblem', 'emblem-b', 'emblem-c', 'emblem-d', 'emblem-e', 'emblem-f', 'emblem-g', 'king', 'royal', 'fair', 'pot', 'bottle', 'morning', 'banished', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
-setTimeout(() => { for (const n of [...PEOPLE.map(p => 'who-' + p.id), ...TABLES.map(t => 'table-' + t[0]), 'wheel-l-gold', 'wheel-r-gold']) new Image().src = `./art/${n}.webp`; }, 4000);
+for (const n of ['page-l', 'page-r', 'city', 'man', 'emblem', 'emblem-b', 'emblem-c', 'emblem-d', 'emblem-e', 'emblem-f', 'emblem-g', 'king', 'royal', 'fair', 'window', 'pot-bare', 'raven-body', 'raven-head', 'bottle', 'morning', 'banished', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
+setTimeout(() => { for (const n of [...PEOPLE.flatMap(p => ['body-' + p.id, 'head-' + p.id]), ...TABLES.map(t => 'table-' + t[0]), 'wheel-l-gold', 'wheel-r-gold']) new Image().src = `./art/${n}.webp`; }, 4000);
