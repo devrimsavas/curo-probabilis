@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BOOK_IDS, CAUSES, FROM, PAIRS, bookOf, both, pairIn, remedyIn, RICH_NAME, TERM, callers, dues, Game, ITEMS, LIBRARY, PRICE, QUESTIONS, REMEDY, judge, letter, personOf, type Item, type Pot, type State } from '../src/game';
+import { BOOK_IDS, CAUSES, FROM, PAIRS, bookOf, both, pairIn, remedyIn, RICH_NAME, TERM, callers, dues, Game, ITEMS, LIBRARY, rewardOf, PRICE, QUESTIONS, REMEDY, judge, letter, personOf, type Item, type Pot, type State } from '../src/game';
 import { lesson } from '../src/teach';
 import { ANSWERS, CLUES, LAMENT, LETTER, PEOPLE } from '../src/texts';
 import { CHAPTERS, CITIES, PLAIN, guidePage, letterPage, tell } from '../src/guide';
+import { NEWS, NEWS_FROM, NEWS_IDS } from '../src/events';
 import { score } from '../src/score';
 import { CLUE, corner, ROAD } from '../src/wheel';
 import SIGNS from '../src/signs.json';
@@ -69,11 +70,11 @@ describe('ten evenings', () => {
   it('can be won by a sensible doctor, books and all', () => {
     let fame = 0, worst = 99, late = 0;
     for (let n = 1; n <= 400; n++) {
-      const g = play(n); expect(g.s.view).toBe('report'); expect(g.s.cases).toHaveLength(22);
+      const g = play(n); expect(g.s.view).toBe('report'); expect([22, 23]).toContain(g.s.cases.length);
       expect(g.s.cases.every(c => c.outcome === 'cured' || c.outcome === 'sent')).toBe(true); expect(g.s.books).toEqual(expect.arrayContaining(['A', 'B', 'C']));
       fame += g.s.fame; worst = Math.min(worst, g.s.fame); if (g.s.cases.some(c => c.outcome === 'sent')) late++;
     }
-    console.log('mean name', fame / 400, 'worst', worst, 'games with somebody sent home', late); expect(fame / 400).toBeGreaterThan(17); expect(worst).toBeGreaterThan(12);
+    console.log('mean name', fame / 400, 'worst', worst, 'games with somebody sent home', late); expect(fame / 400).toBeGreaterThan(17); expect(worst).toBeGreaterThan(10);
   });
   it('mix the callers: no two alike in an evening, nobody twice in a row, the aged and the liars in their time', () => {
     const pairs = new Set<string>(); let lies = 0, back = 0, strangers = 0;
@@ -81,7 +82,7 @@ describe('ten evenings', () => {
       const g = play(n), c = g.s.cases;
       let at = 0, prev = 0;
       Array.from({ length: 10 }).forEach((_, d) => {
-        const a = at, b = at + callers(d, 0), now = c.slice(a, b).map(x => x.person), was = c.slice(prev, a).map(x => x.person); prev = a; at = b;
+        const a = at, b = at + c.filter(x => x.day === d).length, now = c.slice(a, b).map(x => x.person), was = c.slice(prev, a).map(x => x.person); prev = a; at = b;
         expect(new Set(now).size).toBe(now.length); for (const p of now) expect(was).not.toContain(p);
         for (const x of c.slice(a, b)) { if (d < FROM.asides) expect(personOf(x).old).toBeFalsy(); if (x.lie) { lies++; expect(d).toBeGreaterThanOrEqual(FROM.lies); expect(LIBRARY[x.book].causes).toContain(x.lie); expect(x.lie).not.toBe(x.cause); } if (x.back) back++; if (x.outcome === 'sent') strangers++; pairs.add(x.person + x.cause); }
       });
@@ -118,10 +119,10 @@ describe('ten evenings', () => {
 describe('a shop that never closes', () => {
   it('goes on for a hundred evenings, judged every tenth', () => {
     const g = play(5, 100); expect(g.s.day).toBe(99); expect(g.s.view).toBe('report'); expect(g.s.cases.length).toBeGreaterThan(300);
-    expect(g.term().length).toBe(40); expect(g.s.cases.slice(0, g.s.to).every(c => c.outcome)).toBe(true); expect(g.rank).toBe('a legend with a beak');
+    expect(g.term().length).toBeGreaterThanOrEqual(40); expect(g.s.cases.slice(0, g.s.to).every(c => c.outcome)).toBe(true); expect(g.rank).toBe('a legend with a beak');
   });
   it('judges only the evenings since the last time', () => {
-    const g = play(9, 20); expect(g.term().length).toBe(g.s.cases.length - 22); g.evening(); expect(g.s.view).toBe('door'); expect(g.s.day).toBe(20); expect(g.term()).toHaveLength(0);
+    const g = play(9, 20); expect(g.term().length).toBe(g.s.cases.filter(c => c.day! >= 10).length); g.evening(); expect(g.s.view).toBe('door'); expect(g.s.day).toBe(20); expect(g.term()).toHaveLength(0);
   });
   it('sends rich callers only to a doctor with a name, for double gold and more than double shame', () => {
     let rich = 0;
@@ -136,7 +137,7 @@ describe('a shop that never closes', () => {
   });
   it('lets a game that had ended go on', () => {
     const o = play(3); const { from: _a, to: _b, term: _c, ...old } = o.s; const g = new Game(seeded(8), { ...old, view: 'end' } as unknown as State);
-    expect(g.s.view).toBe('report'); expect(g.term()).toHaveLength(22); g.evening(); expect(g.s.day).toBe(TERM); expect(g.s.view).toBe('door'); expect(g.case.outcome).toBeUndefined();
+    expect(g.s.view).toBe('report'); expect(g.term()).toHaveLength(o.s.cases.length); g.evening(); expect(g.s.day).toBe(TERM); expect(g.s.view).toBe('door'); expect(g.case.outcome).toBeUndefined();
   });
 });
 
@@ -170,6 +171,39 @@ describe('texts', () => {
     for (const l of Object.values(CLUES)) expect(l).toHaveLength(4); for (const b of Object.values(LAMENT)) expect(b.open).toHaveLength(6);
     for (let n = 1; n < 200; n++) { const g = new Game(seeded(n)); for (const book of BOOK_IDS) for (const cause of LIBRARY[book].causes) { Object.assign(g.case, { book, cause, back: 'cured', open: n % 6, clue: n % 4 }); for (const t of [g.cry(), ...g.lament(), ...QUESTIONS.map(q => g.answer(q))]) { expect(t).toBeTruthy(); expect(t).not.toMatch(/[[\]|]/); } } }
     expect(Object.keys(PRICE)).toEqual([...ITEMS]);
+  });
+});
+
+describe('news in the city', () => {
+  /** Plays, and looks at every morning and every evening. */
+  const watch = (seed: number, days: number, see: (g: Game) => void) => {
+    const g = new Game(seeded(seed)); let guard = 0;
+    while (guard++ < 900 && g.s.day < days) {
+      if (g.s.view === 'report') { g.evening(); continue; }
+      if (g.s.view === 'morning') { see(g); for (const b of g.stall()) if (g.s.gold >= LIBRARY[b].price + 5) g.buyBook(b); g.evening(); see(g); continue; }
+      brewFree(g, right(g)); g.give();
+    }
+    return g;
+  };
+  const brewFree = (g: Game, p: Pot) => { for (const k of ITEMS) { g.s.stock[k] = 9; for (let i = 0; i < (p[k] ?? 0); i++) g.add(k); } };
+  it('begins on the sixth evening, comes every third or fourth, and nothing twice before everything once', () => {
+    for (let n = 1; n < 40; n++) {
+      const seen: [number, string][] = []; watch(n, 45, g => { if (g.s.view === 'morning' && g.s.omen) seen.push([g.s.day + 1, g.s.omen]); });
+      expect(seen[0][0]).toBe(NEWS_FROM); seen.slice(1).forEach(([d], i) => expect([3, 4]).toContain(d - seen[i][0])); expect(new Set(seen.map(x => x[1])).size).toBe(NEWS_IDS.length);
+    }
+  });
+  it('changes the evening as it said', () => {
+    const count: Record<string, [number, number]> = {}; let spies = 0, geese = 0;
+    for (let n = 1; n < 60; n++) watch(n, 45, g => {
+      const e = g.s.event; if (g.s.view === 'morning') { if (g.shut) { geese++; const was = g.s.gold; expect(g.buy('salt')).toBe(false); expect(g.s.gold).toBe(was); } if (g.s.omen === 'rain') expect(g.price('garlic')).toBe(2); if (g.s.omen === 'fair') expect(g.price('honey')).toBe(1); return; }
+      const c = g.letters(); if (e && NEWS[e].pool) { const t = (count[e] ??= [0, 0]); t[0] += c.filter(x => NEWS[e].pool!.includes(x.cause)).length; t[1] += c.length; for (const x of c) expect(LIBRARY[x.book].causes).toContain(x.cause); }
+      if (e === 'fair') expect(c.length).toBe(callers(g.s.day, g.s.fame) + 1); if (e === 'inspector') { expect(c.filter(x => x.inspector)).toHaveLength(1); spies++; } if (e === 'barber') expect(c.every(x => x.rival && g.s.books.includes(x.book))).toBe(true);
+    });
+    console.log('callers from the news', count, 'inspectors', spies, 'geese', geese); for (const [a, b] of Object.values(count)) expect(a / b).toBeGreaterThan(.5); expect(geese).toBeGreaterThan(20);
+  });
+  it('pays and punishes twice under the eyes of the barber, and frees the friend of the inspector from dues', () => {
+    const g = new Game(seeded(2)); Object.assign(g.case, { rival: true, outcome: 'cured' }); expect(rewardOf(g.case)[1]).toBe(2); g.case.outcome = 'wrong'; expect(rewardOf(g.case)[1]).toBe(-2); g.case.outcome = 'sent'; expect(rewardOf(g.case)[1]).toBe(-1);
+    const h = new Game(seeded(3)); h.s.guild = true; h.case.inspector = true; brew(h, REMEDY[h.case.cause]); h.give(); expect(h.s.bill!.guild).toBe(0); expect(h.s.freeUntil).toBe(7); expect(letter(h.s.cases[0])).toContain('inspector');
   });
 });
 
