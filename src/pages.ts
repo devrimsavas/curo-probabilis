@@ -27,10 +27,10 @@ const list = (p: Pot) => ITEMS.filter(k => p[k]).map(k => `${ITEM[k].name} ${WOR
 
 export interface Spread { left: string; right: string; wide?: string; nav?: boolean; hud?: boolean }
 
-export function spread(g: Game, note: string, saved: boolean, sound: boolean): Spread {
+export function spread(g: Game, note: string, saved: boolean, music: boolean): Spread {
   seed = 1 + g.s.turn * 7 + g.s.day;
   switch (g.s.view) {
-    case 'title': case 'about': return title(g.s.view === 'about', saved, sound);
+    case 'title': case 'about': return title(g.s.view === 'about', saved, music);
     case 'door': return door(g);
     case 'man': return man(g, note);
     case 'liber': return liber();
@@ -42,8 +42,8 @@ export function spread(g: Game, note: string, saved: boolean, sound: boolean): S
   }
 }
 
-function title(about: boolean, saved: boolean, sound: boolean): Spread {
-  const small = `<div class="small"><button data-act="sound"><b class="red">¶</b> Music ${sound ? 'on' : 'off'}</button><button data-act="${about ? 'title' : 'about'}"><b class="red">¶</b> ${about ? 'Back' : 'About'}</button></div>`;
+function title(about: boolean, saved: boolean, music: boolean): Spread {
+  const small = `<div class="small"><button data-act="music"><b class="red">¶</b> Music ${music ? 'on' : 'off'}</button><button data-act="${about ? 'title' : 'about'}"><b class="red">¶</b> ${about ? 'Back' : 'About'}</button></div>`;
   const menu = about
     ? `<div class="about"><p>The sick come at night. Hear them, ask them, and look into a very old book. Then brew, and decide whether you dare to give it.</p><p>In the morning the raven tells you how it went.</p><p><i>For gold, and for good.</i></p><p class="fine">A game by Devrim Savas Yilmaz. A trial of five evenings. Music played on recordings from the free VCSL and VSCO&nbsp;2 libraries. Nothing in this book is medicine.</p></div>${small}`
     : `<p class="sub"><i>sive Ars Curandi, plus minus</i><br>being the practice of a beaked doctor, his cauldron, and his raven</p><div class="stack">${ribbon('Open the Shop', 'new', 'red', true)}${ribbon('Return to It', 'resume', 'blue', false, !saved)}</div>${small}<div class="hand quote">he cured me, I think</div>`;
@@ -153,3 +153,31 @@ function end(g: Game): Spread {
     left: `${head('Five Evenings', 'as the city tells it', 52)}<div class="rule"></div>${g.s.cases.map(c => `<div class="tale"><b>${personOf(c).name}</b><i>${CAUSAE[c.cause][0]}</i><em>${({ cured: '✚ cured', weak: '◐ half', dry: '◐ faint', wrong: '✕ not cured', mud: '✕ green', sent: '– sent home' })[c.outcome!]}</em>${rule()}</div>`).join('')}`,
     right: `${head('You Are', '')}<h1 class="rank red">${g.rank}</h1><div class="rule"></div><p class="dare">${cured === 8 ? 'Eight heads, eight cures. The barber has asked who taught you.' : cured >= 5 ? `${cap(WORDS[cured])} heads out of eight are well. The rest have moved to another parish.` : `${cap(WORDS[cured])} of eight. Most of your patients never came back.`}</p><p class="dare">You close the shop with <b>${g.s.gold} gold</b> in the box.</p><div class="hand lover">you know the head now.<br>and still you have not asked about the heart.</div><div class="two">${ribbon('Open Again', 'new', 'red')}${ribbon('Close the Door', 'title', 'blue', true)}</div>` };
 }
+
+/* ---- the old book under the game: what I have on the left, the menu on the right ---- */
+
+const ICON: Record<string, string> = {
+  pause: `<path d="M8 4H30M8 40H30M11 5C11 16 17 18 18 22C17 26 11 28 11 39M27 5C27 16 21 18 20 22C21 26 27 28 27 39"/><path d="M13 12H25L19 20ZM12 38C13 32 18 31 19 28C20 31 25 32 26 38Z" fill="${RED}" stroke="none"/>`,
+  music: `<path d="M16 24C6 22 0 30 4 38C10 46 22 42 21 31Z" fill="${GOLD}"/><path d="M17 27L34 6M30 4L38 12M10 36L16 30"/><circle cx="13" cy="33" r="2.5" fill="${INK}"/>`,
+  effects: `<path d="M19 6C8 8 10 26 4 34H34C28 26 30 8 19 6Z" fill="${GOLD}"/><path d="M19 2V6M14 34C14 42 24 42 24 34"/>`,
+  menu: `<path d="M5 42V20C5 8 14 4 19 2C24 4 33 8 33 20V42Z" fill="${BLUE}"/><path d="M19 3V42M5 42H33"/><circle cx="24" cy="26" r="2" fill="${GOLD}"/>` };
+const strikeOut = `<path d="M2 40L36 4" stroke="${RED}" stroke-width="6"/>`;
+
+/** A little parchment scroll with a sign on it. */
+export function scroll(t: string, act: string, icon: string, edge: 'red' | 'blue', off = false) {
+  const c = edge === 'red' ? RED : BLUE;
+  return `<button class="scroll" data-act="${act}"><svg viewBox="0 0 250 84" stroke-linejoin="round" stroke-linecap="round" stroke="${INK}" fill="none" stroke-width="3.6"><path d="M226 24C228 8 246 6 244 18C242 28 230 26 226 24Z" fill="#b98a4a"/><path d="M24 62C22 78 4 80 6 68C8 58 20 60 24 62Z" fill="#b98a4a"/><path d="M8 20Q70 6 128 15T244 14L240 64Q182 76 122 67T6 70Z" fill="${PAP}"/><path d="M12 26Q70 12 128 21T240 20M10 64Q70 52 124 61T237 58" stroke="${c}" stroke-width="5"/><g transform="translate(24 20)" stroke-width="3.4">${ICON[icon]}${off ? strikeOut : ''}</g><text x="72" y="52" font-family="B" font-size="${t.length > 10 ? 27 : 31}" fill="${INK}" stroke="none">${t}</text></svg></button>`;
+}
+const medal = (n: number | string, label: string, k: string) => `<div class="medal"><svg viewBox="0 0 84 84" stroke="${INK}" stroke-width="4" stroke-linejoin="round" fill="none" aria-hidden="true">${k}</svg><span><b>${n}</b>${label}</span></div>`;
+
+export function sides(g: Game, music: boolean, effects: boolean) {
+  const left = medal(g.s.day + 1, 'evening', `<circle cx="42" cy="42" r="38" fill="#14275f"/><path d="M52 14A30 30 0 1 0 52 70A36 36 0 0 1 52 14Z" fill="${GOLD}"/><path d="M62 34v12M56 40h12" stroke="${PAP}" stroke-width="3"/>`)
+    + medal(g.s.gold, 'gold', `<circle cx="42" cy="42" r="38" fill="${GOLD}"/><circle cx="42" cy="42" r="29" stroke-width="2.5"/><path d="M42 22V62M22 42H62" stroke-width="6"/>`)
+    + medal(g.s.fame, 'good name', `<path d="M10 66L6 26L26 42L42 12L58 42L78 26L74 66Z" fill="${RED}"/><path d="M10 74H74" stroke-width="8"/><circle cx="42" cy="50" r="6" fill="${GOLD}"/>`);
+  const right = scroll('Pause', 'pause', 'pause', 'red') + scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)
+    + scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects) + scroll('To the Menu', 'menu', 'menu', 'red');
+  return { left, right };
+}
+/** The game waits. The same menu for every screen, small ones too. */
+export const pausePage = (music: boolean, effects: boolean) => `<div class="veil"><div class="wait" role="dialog" aria-label="Pause"><h1>The Candle Waits</h1><h2>nobody grows sicker meanwhile</h2><div class="pair">${scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)}${scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects)}</div><div class="two">${ribbon('Go On', 'pause', 'blue')}${ribbon('To the Menu', 'menu', 'red', true)}</div></div></div>`;
+export const table = `<div class="wheel wl"></div><div class="wheel wr"></div><i class="frame"></i><img class="mandrake" src="./art/mandrake.webp" alt="" draggable="false"><img class="hourglass" src="./art/hourglass.webp" alt="" draggable="false"><div class="hand pull">do not pull</div><div class="hand first">pay first</div>`;
