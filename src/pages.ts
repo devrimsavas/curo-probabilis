@@ -7,8 +7,8 @@ import { tableName } from './table';
 const INK = '#1d120a', RED = '#b3130c', BLUE = '#1b3f9a', GOLD = '#e0a100', PAP = '#f0ddb0';
 const signs = SIGNS as Record<string, string>;
 export const sign = (k: string, w = 62) => `<svg class="s" viewBox="0 0 62 62" style="width:${w}px;height:${w}px" aria-hidden="true">${signs[k]}</svg>`;
-const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
-const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'];
+export const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
+export const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'];
 const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth'];
 const nth = (n: number) => NTH[n] ?? `${n + 1}${n % 10 < 3 && Math.floor((n + 1) / 10) % 10 !== 1 ? ['st', 'nd', 'rd'][n % 10] : 'th'}`;
 const TENS = ['', 'Ten', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety', 'A Hundred'];
@@ -17,7 +17,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 let seed = 1;
 const wob = (j: number) => { seed = (seed * 16807) % 2147483647; return (seed / 2147483647 * 2 - 1) * j; };
 const wave = (y: number, j: number) => { let d = `M4 ${y}`; for (let x = 76; x < 600; x += 72) d += `Q${x - 36} ${(y + wob(j)).toFixed(1)} ${x} ${(y + wob(j)).toFixed(1)}`; return d; };
-const rule = () => `<svg class="ln" viewBox="0 0 594 12" preserveAspectRatio="none" aria-hidden="true"><path d="${wave(6, 1.6)}" fill="none" stroke="${INK}" stroke-width="1.8" opacity=".55"/></svg>`;
+export const rule = () => `<svg class="ln" viewBox="0 0 594 12" preserveAspectRatio="none" aria-hidden="true"><path d="${wave(6, 1.6)}" fill="none" stroke="${INK}" stroke-width="1.8" opacity=".55"/></svg>`;
 const strike = () => `<svg class="strike" viewBox="0 0 594 30" preserveAspectRatio="none" aria-hidden="true"><path d="${wave(13, 5)}" fill="none" stroke="#14275f" stroke-width="4"/><path d="${wave(18, 6)}" fill="none" stroke="#14275f" stroke-width="2.5"/></svg>`;
 
 export function ribbon(t: string, act: string, c: 'red' | 'blue', flip = false, off = false) {
@@ -26,8 +26,8 @@ export function ribbon(t: string, act: string, c: 'red' | 'blue', flip = false, 
 }
 const candle = (on: boolean) => `<svg class="candle" viewBox="0 0 30 62" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" aria-hidden="true">${on ? `<path class="flame" d="M15 24C6 17 11 10 15 2C19 10 24 17 15 24Z" fill="${RED}"/>` : '<path d="M15 24q-5-6 0-11t0-10" fill="none" stroke-width="2.5"/>'}<path d="M7 ${on ? 26 : 36}H23V56H7Z" fill="${PAP}"/><path d="M2 56H28" stroke-width="5"/></svg>`;
 const tally = (n: number) => { let s = '', x = 0; for (let q = 0; q < n; q++) { if (q % 5 === 4) { s += `<path d="M${x - 30} 14L${x - 2} 3"/>`; x += 6; } else { s += `<path d="M${x} 1L${x - 1} 16"/>`; x += 7; } } return `<svg class="tally" viewBox="-4 0 ${Math.max(x, 8) + 4} 18" height="18" aria-label="${n} left"><g fill="none" stroke="#14275f" stroke-width="3">${s}</g></svg>`; };
-const img = (n: string, w: number, alt: string, c = '') => `<img class="${c}" src="./art/${n}.webp" style="width:${w}px${n.startsWith('who-') ? ';aspect-ratio:845/941' : n.startsWith('jar-') ? ';aspect-ratio:316/280' : ''}" alt="${alt}" draggable="false">`;
-const head = (t: string, sub: string, size = 50) => `<h1 style="font-size:${size}px">${t}</h1><h2>${sub}</h2>`;
+export const img = (n: string, w: number, alt: string, c = '') => `<img class="${c}" src="./art/${n}.webp" style="width:${w}px${n.startsWith('who-') ? ';aspect-ratio:845/941' : n.startsWith('jar-') ? ';aspect-ratio:316/280' : ''}" alt="${alt}" draggable="false">`;
+export const head = (t: string, sub: string, size = 50) => `<h1 style="font-size:${size}px">${t}</h1><h2>${sub}</h2>`;
 const list = (p: Pot) => ITEMS.filter(k => p[k]).map(k => `${ITEM[k].name} ${WORDS[p[k]!]}`).join(', ');
 
 export interface Spread { left: string; right: string; wide?: string; nav?: boolean; hud?: boolean }
@@ -41,7 +41,7 @@ export function spread(g: Game, note: string, saved: boolean, music: boolean, pi
     case 'cases': return cases(g);
     case 'man': return man(g, note);
     case 'liber': return liber(g);
-    case 'causae': return causae(g);
+    case 'causae': return causae(g, note);
     case 'pot': return pot(g);
     case 'bottle': return bottle(g);
     case 'morning': return morning(g);
@@ -51,7 +51,7 @@ export function spread(g: Game, note: string, saved: boolean, music: boolean, pi
 }
 
 function title(about: boolean, saved: boolean, music: boolean): Spread {
-  const small = `<div class="small"><button data-act="music"><b class="red">¶</b> Music ${music ? 'on' : 'off'}</button><button data-act="table"><b class="red">¶</b> ${tableName()}</button><button data-act="${about ? 'title' : 'about'}"><b class="red">¶</b> ${about ? 'Back' : 'About'}</button></div>`;
+  const small = `<div class="small"><button data-act="music"><b class="red">¶</b> Music ${music ? 'on' : 'off'}</button><button data-act="table"><b class="red">¶</b> ${tableName()}</button><button data-act="guide"><b class="red">¶</b> Guide</button><button data-act="${about ? 'title' : 'about'}"><b class="red">¶</b> ${about ? 'Back' : 'About'}</button></div>`;
   const menu = about
     ? `<div class="about"><p>The sick come at night. Hear them, ask them, and look into a very old book. Then brew, and decide whether you dare to give it.</p><p>In the morning the raven tells you how it went.</p><p><i>For gold, and for good.</i></p><p><button class="again" data-act="teach"><b class="red">¶</b> Teach me the first evening again</button></p><p class="fine">A game by Devrim Savas Yilmaz. The shop never closes, unless the city closes it. Music played on recordings from the free VCSL and VSCO&nbsp;2 libraries. Nothing in this book is medicine.</p></div>${small}`
     : `<p class="sub"><i>sive Ars Curandi, plus minus</i><br>being the practice of a beaked doctor, his cauldron, and his raven</p><div class="stack">${ribbon('Open the Shop', 'new', 'red', true)}${ribbon('Return to It', 'resume', 'blue', false, !saved)}</div>${small}<div class="hand quote">he cured me, I think</div>`;
@@ -82,7 +82,7 @@ ${QUESTIONS.map(q => { const used = g.case.asked.includes(q); return `<button cl
 const PLACES: [letter: string, title: string, sub: string, x: number, y: number][] = [
   ['A', 'De Dolore Capitis', 'of pains in the head', 300, 66], ['B', 'De Oculis', 'of the eyes', 388, 150], ['C', 'De Dentibus', 'of the teeth', 214, 172], ['D', 'De Pectore', 'of the breast and breath', 226, 262],
   ['E', 'De Ventre', 'of the belly, the inner cauldron', 352, 362], ['F', 'De Ossibus', 'of bones and joints', 232, 498], ['G', 'De Cute', 'of the skin', 478, 340]];
-const mark = (l: string, on: boolean, c = 'mk') => `<svg class="${c}" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" fill="${on ? RED : PAP}" stroke="${INK}" stroke-width="4"/><text y="8" text-anchor="middle" font-family="B" font-size="25" fill="${on ? PAP : INK}">${l}</text></svg>`;
+export const mark = (l: string, on: boolean, c = 'mk') => `<svg class="${c}" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" fill="${on ? RED : PAP}" stroke="${INK}" stroke-width="4"/><text y="8" text-anchor="middle" font-family="B" font-size="25" fill="${on ? PAP : INK}">${l}</text></svg>`;
 
 function man(g: Game, note: string): Spread {
   const own = (l: string) => (g.s.books as string[]).includes(l), act = (l: string) => (own(l) ? 'open:' : 'shut:') + l;
@@ -94,24 +94,25 @@ function man(g: Game, note: string): Spread {
 }
 
 /* ---- the shelf of books: choose a spine, and the book lies before you ---- */
-interface Book { id: string; title: string; size: [w: number, h: number]; color: string; ink?: string; sign: string; sub: string; say: string; open?: View; tag?: string }
+interface Book { id: string; title: string; size: [w: number, h: number]; color: string; ink?: string; sign: string; sub: string; say: string; open?: View | 'guide'; tag?: string }
 const GREEN = '#1f7a3a', PLUM = '#7a1a4f', OAK = '#6b3614';
 const COVER: Record<BookId, string> = { A: RED, B: '#0d6573', C: '#c4511c', D: '#4a2a8a', E: '#d98a1e', F: '#e9dfc0', G: '#a01c5c' };
 const SHELVES: Book[][] = [[
-  { id: 'index', title: 'Homo Signatus', size: [94, 318], color: BLUE, sign: 'sun', sub: 'the marked man', say: 'Which pain belongs to which book. Begin here, if you do not know where to begin.', open: 'man' },
+  { id: 'guide', title: 'Liber Discipuli', size: [80, 284], color: GREEN, sign: 'sun', sub: 'the apprentice’s book', say: 'Every sign, every rule, in plain words. The Guild sent it. Keep it by your bed.', open: 'guide' },
+  { id: 'index', title: 'Homo Signatus', size: [90, 318], color: BLUE, sign: 'sun', sub: 'the marked man', say: 'Which pain belongs to which book. Begin here, if you do not know where to begin.', open: 'man' },
   { id: 'A', title: 'De Dolore Capitis', size: [88, 290], color: RED, sign: 'fire', sub: 'of the pains of the head', say: 'Four causes, four remedies, and somebody has written in it.', open: 'liber' },
   { id: 'B', title: 'De Oculis', size: [80, 276], color: COVER.B, sign: 'envy', sub: 'of the eyes', say: 'Bought dear. Whoever read it before you wept on it.', open: 'liber', tag: `${LIBRARY.B.price} gold` },
   { id: 'C', title: 'De Dentibus', size: [76, 262], color: COVER.C, sign: 'worm', sub: 'of the teeth', say: 'Four causes, four remedies. One corner has been bitten off.', open: 'liber', tag: `${LIBRARY.C.price} gold` },
   { id: 'D', title: 'De Pectore', size: [80, 300], color: COVER.D, sign: 'word', sub: 'of the breast and breath', say: 'It sighs when it is opened. A chapter has been cut out.', open: 'liber', tag: `${LIBRARY.D.price} gold` },
   { id: 'E', title: 'De Ventre', size: [84, 270], color: COVER.E, ink: INK, sign: 'eel', sub: 'of the belly, the inner cauldron', say: 'There is gravy on every page, and on some of them an opinion.', open: 'liber', tag: `${LIBRARY.E.price} gold` },
-  { id: 'F', title: 'De Ossibus', size: [76, 310], color: COVER.F, ink: INK, sign: 'dance', sub: 'of bones and joints', say: 'The spine cracks. It is the right book.', open: 'liber', tag: `${LIBRARY.F.price} gold` },
 ], [
+  { id: 'F', title: 'De Ossibus', size: [76, 310], color: COVER.F, ink: INK, sign: 'dance', sub: 'of bones and joints', say: 'The spine cracks. It is the right book.', open: 'liber', tag: `${LIBRARY.F.price} gold` },
   { id: 'G', title: 'De Cute', size: [82, 280], color: COVER.G, sign: 'flea', sub: 'of the skin', say: 'Bound in leather. You do not ask whose.', open: 'liber', tag: `${LIBRARY.G.price} gold` },
   { id: 'cases', title: 'Liber Meus', size: [92, 270], color: OAK, sign: 'willow', sub: 'my own book', say: 'Everybody I have treated, and what became of them.', open: 'cases' },
-  { id: 'herb', title: 'Herbarium', size: [84, 268], color: GREEN, sign: 'thyme', sub: 'of herbs', say: 'The mice have read it as far as thyme.' },
+  { id: 'herb', title: 'Herbarium', size: [80, 268], color: '#5a6b2a', sign: 'thyme', sub: 'of herbs', say: 'The mice have read it as far as thyme.' },
   { id: 'urin', title: 'De Urinis', size: [70, 300], color: GOLD, ink: INK, sign: 'water', sub: 'of waters, their colours and their tastes', say: 'The last chapter is stuck together. You leave it so.' },
   { id: 'mori', title: 'Ars Moriendi', size: [70, 306], color: '#2a2320', sign: 'salt', sub: 'the art of dying well', say: 'Returned by a customer.' },
-  { id: 'vita', title: 'Vitae Sanctorum', size: [122, 296], color: PLUM, sign: 'venus', sub: 'the lives of the saints', say: 'It is hollow. There is a bottle inside, and it is empty.' },
+  { id: 'vita', title: 'Vitae Sanctorum', size: [112, 296], color: PLUM, sign: 'venus', sub: 'the lives of the saints', say: 'It is hollow. There is a bottle inside, and it is empty.' },
 ]];
 /** A book of the library that is not yet mine is only a gap in the row. */
 const seen = (g: Game, b: Book): Book => (!b.tag || (g.s.books as string[]).includes(b.id) ? b : (g.stall() as string[]).includes(b.id) ? { ...b, color: '', open: undefined, say: 'There is only a gap. The bookseller has it. He comes to the market in the morning.' } : { ...b, color: '', open: undefined, tag: 'lost', say: 'The dust has kept its shape. Somebody took it long ago. But lost books come to light, one after the other.' });
@@ -156,12 +157,14 @@ function liber(g: Game): Spread {
     right: `${head(t.liber, 'wherein the learned reader is instructed', 46)}<div class="rule"></div><div class="lib">${t.pages.map((p, i) => `<p>${i ? '' : initial(t.initial)}${p}</p>`).join('')}</div><div class="two one">${ribbon('Turn the Leaf', 'go:causae', 'blue')}</div>` };
 }
 
-function causae(g: Game): Spread {
+/** A sign that says its name when touched. */
+const touch = (k: string, inner: string) => `<button class="tell" data-act="tell:${k}" aria-label="what is this sign?">${inner}</button>`;
+function causae(g: Game, note: string): Spread {
   const t = LIBRARY[g.s.open];
   return { nav: true, hud: true,
-    left: `${head('Causae', `${t.title}: four are the fountains of this evil`, 46)}<div class="rule"></div>${t.causes.map(c => `<div class="q">${sign(c, 66)}<p><b class="red">${CAUSAE[c][0]}</b> ${CAUSAE[c][1]}</p></div>`).join('')}`,
-    right: `${head('Remedia', 'let each evil be driven out by its contrary', 46)}<div class="rule"></div><table class="rem">${t.causes.map(c => { const r = Object.entries(REMEDY[c]) as [Item, number][], w = r.length > 2 ? 54 : 68; return `<tr class="n${r.length}"><td>${sign(c, 56)}</td>${r.map(([k, n]) => `<td class="e">${sign(k, w)}<b>${ROMAN[n]}</b></td>`).join('<td class="pl">+</td>')}<td><i>${HOW[c]}</i></td></tr>`; }).join('')}</table>
-<div class="q salt">${sign('salt', 58)}<p>To the aged add of this <b class="red">i</b>, whatever the evil, lest the heart run dry.</p></div><div class="hand lover">${t.hand}</div>` };
+    left: `${head('Causae', `${t.title}: four are the fountains of this evil`, 46)}<div class="rule"></div>${t.causes.map(c => `<div class="q">${touch(c, sign(c, 66))}<p><b class="red">${CAUSAE[c][0]}</b> ${CAUSAE[c][1]}</p></div>`).join('')}`,
+    right: `${head('Remedia', 'let each evil be driven out by its contrary', 46)}<div class="rule"></div><table class="rem">${t.causes.map(c => { const r = Object.entries(REMEDY[c]) as [Item, number][], w = r.length > 2 ? 54 : 68; return `<tr class="n${r.length}"><td>${touch(c, sign(c, 56))}</td>${r.map(([k, n]) => `<td class="e">${touch(`${k}-${n}`, `${sign(k, w)}<b>${ROMAN[n]}</b>`)}</td>`).join('<td class="pl">+</td>')}<td><i>${HOW[c]}</i></td></tr>`; }).join('')}</table>
+<p class="whisper told ${note ? 'loud' : ''}" aria-live="polite">${note || 'touch a sign, and it says its name'}</p><div class="q salt">${touch('salt', sign('salt', 58))}<p>To the aged add of this <b class="red">i</b>, whatever the evil, lest the heart run dry.</p></div><div class="hand lover">${t.hand}</div>` };
 }
 
 const LIQUID: Record<Item, string> = { honey: '#e0a100', snow: '#2f74d8', willow: '#7a3d12', vinegar: '#b3130c', garlic: '#efe2b8', pepper: '#4a3a20', thyme: '#1f7a3a', salt: '#cfe0ea' };
@@ -240,6 +243,7 @@ function banished(g: Game): Spread {
 /* ---- the old book under the game: what I have on the left, the menu on the right ---- */
 
 const ICON: Record<string, string> = {
+  guide: `<path d="M20 12C14 6 8 5 2 7V37C8 35 14 36 20 42C26 36 32 35 38 37V7C32 5 26 6 20 12Z" fill="${GOLD}"/><path d="M20 12V42"/><path d="M7 15l8 2M7 23l8 2M33 15l-8 2M33 23l-8 2" stroke-width="2.6"/>`,
   pause: `<path d="M8 4H30M8 40H30M11 5C11 16 17 18 18 22C17 26 11 28 11 39M27 5C27 16 21 18 20 22C21 26 27 28 27 39"/><path d="M13 12H25L19 20ZM12 38C13 32 18 31 19 28C20 31 25 32 26 38Z" fill="${RED}" stroke="none"/>`,
   music: `<path d="M16 24C6 22 0 30 4 38C10 46 22 42 21 31Z" fill="${GOLD}"/><path d="M17 27L34 6M30 4L38 12M10 36L16 30"/><circle cx="13" cy="33" r="2.5" fill="${INK}"/>`,
   effects: `<path d="M19 6C8 8 10 26 4 34H34C28 26 30 8 19 6Z" fill="${GOLD}"/><path d="M19 2V6M14 34C14 42 24 42 24 34"/>`,
@@ -259,12 +263,12 @@ const purse = (n: number) => `<div class="purse" aria-label="${n} gold"><svg vie
 export function sides(g: Game, music: boolean, effects: boolean) {
   const left = medal(g.s.day + 1, 'evening', `<circle cx="42" cy="42" r="38" fill="#14275f"/><path d="M52 14A30 30 0 1 0 52 70A36 36 0 0 1 52 14Z" fill="${GOLD}"/><path d="M62 34v12M56 40h12" stroke="${PAP}" stroke-width="3"/>`)
     + medal(g.s.fame, 'good name', `<path d="M10 66L6 26L26 42L42 12L58 42L78 26L74 66Z" fill="${RED}"/><path d="M10 74H74" stroke-width="8"/><circle cx="42" cy="50" r="6" fill="${GOLD}"/>`) + purse(g.s.gold);
-  const right = scroll('Pause', 'pause', 'pause', 'red') + scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)
+  const right = scroll('Guide', 'guide', 'guide', 'red') + scroll('Pause', 'pause', 'pause', 'red') + scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)
     + scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects) + scroll(tableName(), 'table', 'table', 'blue') + scroll('To the Menu', 'menu', 'menu', 'red');
   return { left, right };
 }
 /** The game waits. The same menu for every screen, small ones too. */
-export const pausePage = (music: boolean, effects: boolean) => `<div class="veil"><div class="wait" role="dialog" aria-label="Pause"><h1>The Candle Waits</h1><h2>nobody grows sicker meanwhile</h2><div class="pair">${scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)}${scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects)}</div><div class="pair mid">${scroll(tableName(), 'table', 'table', 'blue')}</div><div class="two">${ribbon('Go On', 'pause', 'blue')}${ribbon('To the Menu', 'menu', 'red', true)}</div></div></div>`;
+export const pausePage = (music: boolean, effects: boolean) => `<div class="veil"><div class="wait" role="dialog" aria-label="Pause"><h1>The Candle Waits</h1><h2>nobody grows sicker meanwhile</h2><div class="pair">${scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)}${scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects)}</div><div class="pair">${scroll(tableName(), 'table', 'table', 'blue')}${scroll('Guide', 'guide', 'guide', 'red')}</div><div class="two">${ribbon('Go On', 'pause', 'blue')}${ribbon('To the Menu', 'menu', 'red', true)}</div></div></div>`;
 /** The red hand of the man before you, and his finger. */
 export const lessonNote = (say: string) => `<div class="lesson"><div class="hand">${say}</div><button data-act="taught"><b class="red">¶</b> I know all this</button></div>`;
 export const finger = `<svg class="finger" viewBox="0 0 130 64" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M4 12L34 8V58L4 54Z" fill="${RED}"/><path d="M34 6L46 8V58L34 60Z" fill="${GOLD}"/><path d="M46 14C58 6 72 8 80 14H122Q128 20 122 26H88C96 26 96 36 88 37C94 38 93 47 85 47C89 50 86 57 78 57C66 58 56 57 46 54Z" fill="#f0c492"/><path d="M88 26H70M88 37H72M85 47H72M62 14Q70 20 80 18" stroke-width="3"/><path d="M4 22H34M4 44H34" stroke="${GOLD}" stroke-width="3"/></svg>`;

@@ -47,6 +47,8 @@ export interface State {
   /** The first case after the last judgement of the city. */
   term?: number;
   heart: number; spent: number;
+  /** Where the shop stands. */
+  city?: string;
   /** What was paid last night, whether the guild has my name, and the chalk marks of the lord's man on my door. */
   bill?: Bill; guild?: boolean; chalk?: number;
   books: BookId[]; open: BookId; fresh?: BookId;

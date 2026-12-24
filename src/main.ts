@@ -6,12 +6,13 @@ import { bookView, broth, finger, lessonNote, pausePage, sides, spread, table } 
 import { Sound, type Place, type Tune } from './sound';
 import { PEOPLE } from './texts';
 import { lesson } from './teach';
+import { CHAPTERS, CITIES, guidePage, letterPage, tell } from './guide';
 import { stopTurn, turnLeaf } from './turn';
 import { lay, nextTable, TABLES } from './table';
 
 const KEY = 'curo-save', stage = document.getElementById('stage')!, desk = document.getElementById('desk')!, sound = new Sound();
 desk.innerHTML = table;
-let game = new Game(), note = '', side: 'l' | 'r' = 'l', front: 'title' | 'about' | null = 'title', waiting = false, pick = 'index', shown = -1;
+let game = new Game(), note = '', side: 'l' | 'r' = 'l', front: 'title' | 'about' | 'letter' | null = 'title', guide: number | null = null, waiting = false, back: 'l' | 'r' = 'l', pick = 'index', shown = -1;
 
 /** The first evening is taught once, and again on request. */
 let taught = (() => { try { return localStorage.getItem('curo-taught') === 'yes'; } catch { return false; } })();
@@ -46,25 +47,26 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 /** `turn`: 1 on, -1 back, 'leaf' by the order of the views, 0 at once. */
 function draw(turn: 0 | 1 | -1 | 'leaf' = 0) {
   const old = stage.querySelector<HTMLElement>('.book'); stopTurn();
-  const real = game.s.view; if (front) game.s.view = front;
-  const p = spread(game, note, !!load(), sound.music, pick), v = game.s.view; game.s.view = real;
-  const nav = p.nav ? `<nav>${NAV.map(([a, on, t]) => `<button data-act="${a}" class="${on.includes(v) ? 'here' : ''}">${t}</button>`).join('')}</nav>` : '';
-  const hud = p.hud ? `<div class="hud"><span>evening ${game.s.day + 1}</span><span class="g"><b>${game.s.gold}</b> gold</span><span>good name <b>${game.s.fame}</b></span><button data-act="pause">menu</button></div>` : '';
+  const real = game.s.view; if (front && front !== 'letter') game.s.view = front;
+  const p = guide !== null ? guidePage(game, guide) : front === 'letter' ? letterPage(game) : spread(game, note, !!load(), sound.music, pick), v = guide !== null ? 'guide' : front === 'letter' ? 'letter' : game.s.view; game.s.view = real;
+  const last = guide === null || guide === CHAPTERS.length - 1;
+  const nav = guide !== null ? `<nav>${CHAPTERS.map((t, i) => `<button data-act="chapter:${i}" class="${i === guide ? 'here' : ''}">${t}</button>`).join('')}</nav>` : p.nav ? `<nav>${NAV.map(([a, on, t]) => `<button data-act="${a}" class="${on.includes(v as View) ? 'here' : ''}">${t}</button>`).join('')}</nav>` : '';
+  const hud = guide !== null ? '<div class="hud shut"><button data-act="guide">close the book</button></div>' : p.hud ? `<div class="hud"><span>evening ${game.s.day + 1}</span><span class="g"><b>${game.s.gold}</b> gold</span><span>good name <b>${game.s.fame}</b></span><button data-act="guide">guide</button><button data-act="pause">menu</button></div>` : '';
   const m = sides(game, sound.music, sound.effects);
   stage.innerHTML = (p.wide ? `<div class="book wide ${v}">${p.wide}</div>`
-    : `<div class="book ${v} side-${side}"><section class="page l">${p.left}</section><section class="page r">${p.right}</section>${nav}${hud}<button class="leaf" data-act="leaf">${side === 'l' ? 'turn the page' : 'turn back'}</button></div>`)
+    : `<div class="book ${v} side-${side}"><section class="page l">${p.left}</section><section class="page r">${p.right}</section>${nav}${hud}<button class="leaf" data-act="leaf">${side === 'l' || !last ? 'turn the page' : 'turn back'}</button></div>`)
     + (front ? '' : `<aside class="have" ${waiting ? 'inert' : ''}>${m.left}</aside><aside class="menu" ${waiting ? 'inert' : ''}>${m.right}</aside>`) + (waiting ? pausePage(sound.music, sound.effects) : '');
   teach();
-  const tune: Tune = v === 'pot' || v === 'bottle' ? 'cauldron-dance' : ['door', 'man', 'liber', 'causae'].includes(v) ? 'candle-hours' : 'the-beaked-doctor';
+  const tune: Tune = v === 'pot' || v === 'bottle' ? 'cauldron-dance' : ['door', 'man', 'liber', 'causae', 'guide', 'letter'].includes(v) ? 'candle-hours' : 'the-beaked-doctor';
   const place: Place = v === 'pot' ? 'fire' : '';
   sound.scene(tune, place, waiting);
 
-  const at = game.s.day * 100 + LEAVES.indexOf(v), dir = turn === 'leaf' ? (at < shown ? -1 : 1) : turn; shown = at;
+  const at = game.s.day * 100 + LEAVES.indexOf(v as View), dir = turn === 'leaf' ? (at < shown ? -1 : 1) : turn; shown = at;
   if (dir && old && !still.matches) turnLeaf(stage, old, stage.querySelector<HTMLElement>('.book')!, dir, upright());
 }
 /** Puts the red note on the page, and the finger beside the thing it speaks of. */
 function teach() {
-  const l = front || waiting || taught ? undefined : lesson(game, pick), was = document.body.classList.contains('teach'); document.body.classList.toggle('teach', !!l);
+  const l = front || waiting || taught || guide !== null ? undefined : lesson(game, pick), was = document.body.classList.contains('teach'); document.body.classList.toggle('teach', !!l);
   if (was !== !!l) fit();
   if (!l) return;
   stage.insertAdjacentHTML('beforeend', lessonNote(l.say)); if (!l.at) return;
@@ -103,7 +105,12 @@ function go(v: View) { if (v !== game.s.view) { game.s.view = v; note = ''; side
 function act(a: string) {
   const [k, x] = a.split(':');
   switch (k) {
-    case 'new': game = new Game(Math.random, undefined, openers()); openers(game.s.cases.slice(0, 2).map(c => c.person)); front = null; side = 'l'; save(); draw('leaf'); evening(); return;
+    case 'new': { const from = CITIES.indexOf(game.s.city ?? CITIES[0]), city = game.s.view === 'banished' && !front ? CITIES[(from + 1) % CITIES.length] : CITIES[0]; game = new Game(Math.random, undefined, openers()); game.s.city = city; openers(game.s.cases.slice(0, 2).map(c => c.person)); front = 'letter'; side = upright() ? 'r' : 'l'; save(); sound.play('page'); draw(1); return; }
+    case 'begin': front = null; side = 'l'; sound.play('page'); draw(1); evening(); return;
+    case 'guide': if (guide === null) { back = side; guide = !front && ['causae', 'pot', 'bottle'].includes(game.s.view) ? 1 : 0;   // at the cauldron one looks for a sign
+      side = 'l'; waiting = false; sound.play('book', .8); draw(1); } else { guide = null; side = back; sound.play('book', .8); draw(-1); } return;
+    case 'chapter': { const to = +x; if (to === guide) { if (side === 'r') act('leaf'); return; } const on = to > guide!; guide = to; side = 'l'; sound.play('page'); draw(on ? 1 : -1); return; }
+    case 'tell': note = tell(x); sound.play('note-' + (x.split('-')[1] ? x.split('-')[0] : 'salt'), .4); break;
     case 'resume': { const s = load(); if (s) { game = new Game(Math.random, s); front = null; side = 'l'; draw('leaf'); sound.play('page'); } return; }
     case 'title': case 'menu': front = 'title'; waiting = false; sound.play('page'); draw(); return;
     case 'pause': waiting = !waiting; sound.play('charm'); draw(); return;
@@ -112,10 +119,10 @@ function act(a: string) {
     case 'about': front = 'about'; draw(); return;
     case 'music': case 'effects': sound.toggle(k); sound.play('charm'); draw(); return;
     case 'table': nextTable(); sound.play('page', .5); draw(); return;
-    case 'leaf': side = side === 'l' ? 'r' : 'l'; sound.play('page'); draw(side === 'r' ? 1 : -1); return;
+    case 'leaf': if (guide !== null && side === 'r' && guide < CHAPTERS.length - 1) { act('chapter:' + (guide + 1)); return; } side = side === 'l' ? 'r' : 'l'; sound.play('page'); draw(side === 'r' ? 1 : -1); return;
     case 'go': go(x as View); return;
     case 'pick': { const same = pick === x; pick = x; if (same && bookView(game, x) && !upright()) { act('open:' + x); return; } sound.play('book', .7); if (upright()) { side = 'r'; draw(1); return; } break; }
-    case 'open': if (x in LIBRARY) game.s.open = x as BookId; go(bookView(game, x)!); return;
+    case 'open': if (x === 'guide') { act('guide'); return; } if (x in LIBRARY) game.s.open = x as BookId; go(bookView(game, x) as View); return;
     case 'tome': if (game.buyBook(x as BookId)) { draw(); save(); sound.play('book'); coins(LIBRARY[x as BookId].price, touched, false); return; } break;
     case 'ask': if (game.ask(x as Question)) sound.play('note-salt', .35); break;
     case 'heart': note = game.touchHeart(); sound.play('note-willow', .4); side = 'r'; break;
@@ -145,11 +152,11 @@ stage.addEventListener('click', e => {
 // a soft bell under the pointer
 stage.addEventListener('pointerover', e => { const b = (e.target as Element).closest('.rib:not(:disabled),.scroll'); if (b && !still.matches && e.pointerType === 'mouse' && !b.contains(e.relatedTarget as Node | null)) sound.play('charm', .14); });
 for (const t of ['pointerdown', 'keydown'] as const) addEventListener(t, () => sound.start(), { capture: true });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !front) act('pause'); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && guide !== null) act('guide'); else if (e.key === 'Escape' && !front) act('pause'); });
 document.addEventListener('visibilitychange', () => sound.hidden(document.hidden));
 stage.addEventListener('load', point, true);   // a late picture moves the page under the finger
 addEventListener('resize', () => { fit(); draw(); });
 lay(); fit(); draw();
 // the pictures of the next pages, fetched ahead
-for (const n of ['page-l', 'page-r', 'man', 'emblem', 'emblem-b', 'emblem-c', 'pot', 'bottle', 'morning', 'banished', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
+for (const n of ['page-l', 'page-r', 'city', 'man', 'emblem', 'emblem-b', 'emblem-c', 'pot', 'bottle', 'morning', 'banished', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
 setTimeout(() => { for (const n of [...PEOPLE.map(p => 'who-' + p.id), ...TABLES.map(t => 'table-' + t[0]), 'wheel-l-gold', 'wheel-r-gold']) new Image().src = `./art/${n}.webp`; }, 4000);

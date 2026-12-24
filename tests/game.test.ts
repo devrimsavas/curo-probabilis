@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOOK_IDS, CAUSES, FROM, PAIRS, bookOf, both, pairIn, remedyIn, RICH_NAME, TERM, callers, dues, Game, ITEMS, LIBRARY, PRICE, QUESTIONS, REMEDY, judge, letter, personOf, type Item, type Pot, type State } from '../src/game';
 import { lesson } from '../src/teach';
 import { ANSWERS, CLUES, LAMENT, LETTER, PEOPLE } from '../src/texts';
+import { CHAPTERS, CITIES, PLAIN, guidePage, letterPage, tell } from '../src/guide';
 import SIGNS from '../src/signs.json';
 
 const seeded = (n: number) => () => { n = (n * 1664525 + 1013904223) % 4294967296; return n / 4294967296; };
@@ -167,6 +168,15 @@ describe('texts', () => {
     for (const l of Object.values(CLUES)) expect(l).toHaveLength(4); for (const b of Object.values(LAMENT)) expect(b.open).toHaveLength(6);
     for (let n = 1; n < 200; n++) { const g = new Game(seeded(n)); for (const book of BOOK_IDS) for (const cause of LIBRARY[book].causes) { Object.assign(g.case, { book, cause, back: 'cured', open: n % 6, clue: n % 4 }); for (const t of [g.cry(), ...g.lament(), ...QUESTIONS.map(q => g.answer(q))]) { expect(t).toBeTruthy(); expect(t).not.toMatch(/[[\]|]/); } } }
     expect(Object.keys(PRICE)).toEqual([...ITEMS]);
+  });
+});
+
+describe('the apprentice\u2019s book', () => {
+  it('explains every sign, and grows with the shelf', () => {
+    const g = new Game(seeded(1)); for (const c of CAUSES) { expect(PLAIN[c]).toBeTruthy(); expect(tell(c)).toContain(PLAIN[c]); }
+    expect(tell('willow-2')).toBe('willow bark, two measures'); expect(tell('vinegar-1')).toBe('vinegar, one measure'); expect(new Set(Object.values(PLAIN)).size).toBe(28);
+    for (const books of [['A'], [...BOOK_IDS]] as const) { g.s.books = [...books]; CHAPTERS.forEach((_, i) => { const p = guidePage(g, i); expect(p.left + p.right).not.toMatch(/undefined|NaN|null/); }); }
+    expect(guidePage(g, 2).right).toContain('fleas'); expect(letterPage(g).right).toContain(CITIES[0]);
   });
 });
 
