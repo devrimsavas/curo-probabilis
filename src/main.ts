@@ -4,6 +4,7 @@ import './style.css';
 import { FEE, Game, type Item, type Question, type State, type View } from './game';
 import { bookView, broth, pausePage, sides, spread, table } from './pages';
 import { Sound, type Place, type Tune } from './sound';
+import { PEOPLE } from './texts';
 import { stopTurn, turnLeaf } from './turn';
 import { lay, nextTable, TABLES } from './table';
 
@@ -14,6 +15,10 @@ let game = new Game(), note = '', side: 'l' | 'r' = 'l', front: 'title' | 'about
 function load(): State | undefined { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as State | null; return s && s.view !== 'end' && Array.isArray(s.cases) ? s : undefined; } catch { return undefined; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(game.s)); } catch { /* private window */ } }
 
+/** Who knocked first in the last game, so that a new game begins with somebody else. */
+function openers(now?: string[]): string[] {
+  try { if (now) localStorage.setItem('curo-openers', now.join()); return (localStorage.getItem('curo-openers') ?? '').split(','); } catch { return []; }
+}
 const upright = () => innerWidth < innerHeight;
 /**
  * A wide window shows the book lying on an older, larger one, with room for the menu on both sides.
@@ -76,7 +81,7 @@ function go(v: View) { if (v !== game.s.view) { game.s.view = v; note = ''; side
 function act(a: string) {
   const [k, x] = a.split(':');
   switch (k) {
-    case 'new': game = new Game(); front = null; side = 'l'; save(); draw('leaf'); evening(); return;
+    case 'new': game = new Game(Math.random, undefined, openers()); openers(game.s.cases.slice(0, 2).map(c => c.person)); front = null; side = 'l'; save(); draw('leaf'); evening(); return;
     case 'resume': { const s = load(); if (s) { game = new Game(Math.random, s); front = null; side = 'l'; draw('leaf'); sound.play('page'); } return; }
     case 'title': case 'menu': front = 'title'; waiting = false; sound.play('page'); draw(); return;
     case 'pause': waiting = !waiting; sound.play('charm'); draw(); return;
@@ -120,5 +125,5 @@ document.addEventListener('visibilitychange', () => sound.hidden(document.hidden
 addEventListener('resize', fit);
 lay(); fit(); draw();
 // the pictures of the next pages, fetched ahead
-for (const n of ['page-l', 'page-r', 'who-marthe', 'man', 'emblem', 'pot', 'bottle', 'morning', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
-setTimeout(() => { for (const n of [...TABLES.map(t => 'table-' + t[0]), 'wheel-l-gold', 'wheel-r-gold']) new Image().src = `./art/${n}.webp`; }, 4000);
+for (const n of ['page-l', 'page-r', 'man', 'emblem', 'pot', 'bottle', 'morning', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
+setTimeout(() => { for (const n of [...PEOPLE.map(p => 'who-' + p.id), ...TABLES.map(t => 'table-' + t[0]), 'wheel-l-gold', 'wheel-r-gold']) new Image().src = `./art/${n}.webp`; }, 4000);

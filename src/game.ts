@@ -52,12 +52,14 @@ export const REWARD: Record<Outcome, [gold: number, fame: number]> = {
 
 export class Game {
   s: State;
-  constructor(private rnd: () => number = Math.random, saved?: State) { this.s = saved ?? this.fresh(); }
+  /** `before`: who opened the last game; they will not open this one. */
+  constructor(private rnd: () => number = Math.random, saved?: State, before: string[] = []) { this.s = saved ?? this.fresh(before); }
 
-  private fresh(): State {
-    // Marthe opens the game; the aged come only when the salt rule matters, from the third evening
-    const young = shuffle(PEOPLE.filter(p => !p.old && p.id !== 'marthe'), this.rnd), old = PEOPLE.filter(p => p.old);
-    const order = ['marthe', young[0].id, ...shuffle([...young.slice(1), ...old], this.rnd).map(p => p.id)];
+  private fresh(before: string[]): State {
+    // the first evenings are for anybody of the easy level; the aged, and the salt rule, come from the third
+    const easy = EVENINGS[0] + EVENINGS[1], young = shuffle(PEOPLE.filter(p => !p.old), this.rnd), old = PEOPLE.filter(p => p.old);
+    const first = [...young.filter(p => !before.includes(p.id)), ...young.filter(p => before.includes(p.id))].slice(0, easy);
+    const order = [...first, ...shuffle([...young.filter(p => !first.includes(p)), ...old], this.rnd)].map(p => p.id);
     const causes = [...shuffle(CAUSES, this.rnd), ...shuffle(CAUSES, this.rnd)];
     const cases = order.map((person, i): Case => ({ person, cause: causes[i], asked: [], pick: Math.floor(this.rnd() * 2) }));
     return { view: 'door', day: 0, turn: 0, gold: 8, fame: 0, pot: {}, cases, heart: 0, spent: 0,

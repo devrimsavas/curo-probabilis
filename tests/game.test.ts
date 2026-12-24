@@ -37,13 +37,21 @@ describe('five evenings', () => {
       expect(g.s.view).toBe('end'); expect(g.s.fame).toBe(8); expect(g.s.cases.every(c => c.outcome === 'cured')).toBe(true);
     }
   });
-  it('brings Marthe first, everyone once, the aged from the third evening', () => {
+  it('brings everyone once, the aged from the third evening', () => {
     for (let n = 1; n < 200; n++) {
       const c = new Game(seeded(n)).s.cases;
-      expect(c).toHaveLength(EVENINGS.reduce((a, b) => a + b)); expect(c[0].person).toBe('marthe'); expect(personOf(c[1]).old).toBeFalsy();
+      expect(c).toHaveLength(EVENINGS.reduce((a, b) => a + b)); expect(personOf(c[0]).old).toBeFalsy(); expect(personOf(c[1]).old).toBeFalsy();
       expect(new Set(c.map(x => x.person)).size).toBe(8);
       for (const k of CAUSES) expect(c.filter(x => x.cause === k)).toHaveLength(2);
     }
+  });
+  it('opens with anybody of the easy level, and never with those who opened the last game', () => {
+    const seen = new Set<string>(); let last: string[] = [];
+    for (let n = 1; n < 300; n++) {
+      const two = new Game(seeded(n), undefined, last).s.cases.slice(0, 2).map(c => c.person);
+      for (const p of two) { expect(last).not.toContain(p); seen.add(two[0]); } last = two;
+    }
+    expect([...seen].sort()).toEqual(PEOPLE.filter(p => !p.old).map(p => p.id).sort());
   });
   it('never falls below zero gold and writes a letter for every fate', () => {
     const g = new Game(seeded(7)); g.s.gold = 0; g.add('pepper'); g.give(); expect(g.s.gold).toBe(0); expect(g.s.fame).toBe(-1);
