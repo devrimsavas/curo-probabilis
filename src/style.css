@@ -126,3 +126,7 @@ aside { display: none } .desk #desk { display: block; overflow: hidden; backgrou
 @keyframes ink { from { opacity: 0 } } @keyframes flick { from { transform: scale(.92, 1.05) rotate(-3deg) } to { transform: scale(1.05, .93) rotate(4deg) } } @keyframes bub { 50% { transform: translateY(-5px) } } @keyframes steam { from { transform: translate(-5px, 6px) } to { transform: translate(6px, -8px) } } @keyframes poke { from { transform: translateX(-9px) } to { transform: translateX(5px) } } @keyframes wheel { to { transform: rotate(360deg) } } @keyframes spark { from { opacity: 1; transform: scale(.4) } 60% { opacity: 1 } to { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.3) rotate(80deg) } } @keyframes ring { from { opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 .one .wide.about .mini { display: none } .one .tmenu .about { background: none }
+
+/* the lost books: three things to a remedy, and many proofs */
+.rem .n3 td { padding: 12px 2px } .rem .n3 .e b { font-size: 30px; margin-left: 4px } .rem .n3 .pl { font-size: 28px } .rem .n3 td:nth-child(2) { padding-left: 10px } .rem .n3 i { font-size: 21px; display: block; line-height: 1.05 }
+.many { columns: 2; column-gap: 24px } .many > div { display: flex; align-items: center; gap: 12px; height: 45px; break-inside: avoid; border-bottom: 2px solid #24180f33 } .many .proof { display: flex; align-items: center } .many .proof b { font: 24px S; color: #b3130c; margin: 0 8px 0 3px }

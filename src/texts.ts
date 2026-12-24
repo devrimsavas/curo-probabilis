@@ -136,6 +136,18 @@ export const LAMENT: Record<Exclude<BookId, 'A'>, { cry: string[]; open: string[
     open: ['Somebody has put sand into the world, and all of it is in [my|his] eyes.', 'The candles have grown beards, Master, and the faces have lost theirs.',
       'There is a fly before [my|his] eyes, and it has been there since Monday.', '[I|He] greeted a coat on a hook this morning, and it did not answer.',
       'The street swims, Master, and [I|he] cannot.', 'There is a curtain before everything, and [I|he] cannot find the cord.'] },
+  D: { cry: ['Hhh. Master. Hhh.', 'One moment. The stairs.', 'Do you hear it whistle?', 'It is the breath, Master!'],
+    open: ['Somebody is sitting on [my|his] chest, Master, and he has brought a friend.', 'There is a bird in [my|his] ribs, and it wants to be elsewhere.', 'The air goes in, and then it stands about.',
+      '[My|His] breath stops on the stairs, and [I|he] must go back for it.', 'There is an old gate in [my|his] chest, and somebody uses it all day.', '[I have|He has] a belt around the ribs, and [I|he] never put it on.'] },
+  E: { cry: ['Do not press there!', 'Is there a chair? A low one?', 'It is the belly, Master!', 'Did you hear that? That was not the raven.'],
+    open: ['There is a council meeting in [my|his] belly, and they have begun to shout.', 'Somebody is wringing out washing below [my|his] ribs.', '[My|His] belly has opinions, Master, and it gives them at night.',
+      'It growls at people, and [I|he] must apologise for it.', 'There is a knot in the middle of [me|him], and whoever tied it was a sailor.', 'Something in there is moving the furniture.'] },
+  F: { cry: ['I shall stand. No, I shall sit. No.', 'Slowly, Master, slowly!', 'Do not shake my hand!', 'Crack. That was me.'],
+    open: ['[My|His] knees were made by two different carpenters.', 'There is sand in all [my|his] hinges, Master.', '[I|He] bent down on Tuesday, and [am|is] on the way up again.',
+      'Everything in [me|him] that should bend does not, and the other way round.', '[My|His] back has gone on strike, and the legs are thinking about it.', 'The stairs and [I|he] are no longer on good terms.'] },
+  G: { cry: ['Do not come too near!', 'Scratch, Master, scratch!', 'Look, but do not laugh.', 'I shall keep my gloves on.'],
+    open: ['[I|He] would like to step out of [my|his] skin, Master, and leave it with you.', 'There is an itch, and it has taken lodgings.', '[I am|He is] as red as a cardinal, and without the income.',
+      'Somebody is writing on [my|his] back with a small hot pen.', 'It begins at the neck, and it has travelled.', '[I|He] scratched all through the sermon, and people took it for devotion.'] },
 };
 export const CLUES: Record<Exclude<Cause, HeadCause>, string[]> = {
   worm: ['On Monday it was on the left, and today it is on the right.', 'By day it is a lamb. At midnight it gets up.',
@@ -154,12 +166,32 @@ export const CLUES: Record<Exclude<Cause, HeadCause>, string[]> = {
     'They found [me|him] in the orchard in [my|his] shirt, bowing to a pear tree.', 'It is worst when the dogs howl, and they howl once a month.'],
   envy: ['The neighbour has a new roof. Not that [I|he] looked.', 'They turn yellow in company, and above all in good company.',
     '[My|His] cousin wore a fur to church. Since then nothing looks straight.', '[I see|He sees] very well what lies on other people’s plates.'],
+  word: ['There is something that [I|he] should have said on Easter Sunday.', '[I open|He opens] the mouth to say it, and out comes a remark about the rain.', '[I have|He has] written the letter. It is in the drawer, with the other ones.', '[I|He] stood before a certain door for an hour, and then [I|he] went to buy nails.'],
+  dust: ['We are beating the feather beds this week, all forty.', 'On Sundays it is gone, and on Monday it waits at the workshop door.', '[I have|He has] been putting the parish books in order. Nobody had opened them since the flood.', 'They were threshing, and [I|he] stood where the wind goes.'],
+  fright: ['Somebody said boo on Thursday. It was meant kindly.', '[I|He] met a white cow in the fog, and [my|his] heart has not stopped running.', 'A door slams in the next street, and [I am|he is] under the table.', '[I|He] went by the gallows at dusk, and it creaked [my|his] name.'],
+  frog: ['When it is about to rain, [I|he] can hear it before the ducks do.', '[I|He] was thirsty in the night, and the pond was nearer than the well.', '[I|He] cleared [my|his] throat in church, and something in the font replied.', 'It is quite dry until [I try|he tries] to sing, and then there are two of us.'],
+  empty: ['We have dined, thank you. Is that a bread knife?', '[I give|He gives] it to the little ones. [I am|He is] never hungry, truly.', 'It has been a thin month. The mice have left us a note.', 'Are you going to finish that candle?'],
+  eel: ['The fishmonger said fresh, and he did not exaggerate.', 'It lies still by day. Near the bridge it becomes excited.', '[I|He] ate in a hurry, Master, and the supper was in a hurry, too.', 'There was a wager about a bucket, and [I|he] won it.'],
+  wind: ['It was the feast of the beans. We keep it strictly.', 'In the silent prayer, Master. In the silent prayer.', 'The bench is empty to the left of [me|him], and to the right also.', 'There was cabbage on Sunday, and on Monday we warmed it up.'],
+  worry: ['There are nineteen in the box. Last night there were nineteen, and the night before. One cannot be sure.', 'The rent is on Friday. It is always on Friday.', '[I lie|He lies] awake and [add|adds]. In the morning somebody has moved the sum.', 'What does this cost? No, do not say it. Say it.'],
+  idle: ['[I|He] sat down at Michaelmas, and it was comfortable.', 'It is a very good chair. [My|His] father died in it, and nobody noticed.', 'The first step is the worst. [I have|He has] not yet tried the second.', 'There is moss on the bench, and it goes around [me|him].'],
+  load: ['The neighbour asked, and one cannot say no to the neighbour. It was his oven. It was lit.', '[I carry|He carries] the wood for the whole street. They thank [me|him] every time.', 'Somebody had to hold up the cart while they talked.', '[My|His] sister’s boys wished to be a horse, and they needed the horse.'],
+  dance: ['The wedding ended on Sunday. The left leg is still there.', 'When somebody beats a carpet, it begins again.', 'These were new shoes on Saturday. One can see [my|his] toes now.', 'It was only one more, and then it was only one more.'],
+  storm: ['Today it is quiet. On Tuesday it screamed, and on Wednesday the roof was gone.', 'The farmers come and ask [my|his] knee about the hay.', 'When [I sit|he sits] down, the whole street takes in its washing.', 'The sky was blue, and [I|he] said: it will hail. They laughed until it did.'],
+  wool: ['It is a gift from [my|his] aunt. She asks after it every day.', 'It stops where the shirt stops. It is a very long shirt.', 'The pilgrim swore that a saint had worn it. One understands now why he was one.', 'It is best in the bath, and that is at Easter.'],
+  lie: ['It came when they asked at home where [I|he] had been. [I was|He was] at choir.', 'It is nothing. It is strawberries. In winter, yes.', '[I|He] told the tax man everything, and since then it itches at the collar.', 'There were three spots. Then the priest had a question.'],
+  flea: ['We have a new dog. He is asleep. He is the only one.', 'The inn was cheap, and one was not alone in the bed.', 'It is here! Now it is there. Now it is on you, I think.', '[My|His] cousin has gone home, and he has left us something.'],
+  scorch: ['[I|He] lay down behind the hay for one moment, and it was August.', 'The left half is quite well. The left half was in the shade.', 'It is coming off, Master. Shall [I|he] keep it?', 'They fried an egg on [me|him]. It was only for a wager.'],
 };
 /** Some come back, and remember how it went. */
 export const AGAIN: Record<string, string[]> = { cured: ['[You mended me|You mended my boy] once, so here [I am|we are] again.', 'It is another matter this time, Master. The last one never came back.', 'I have told the whole street about you. That is why I had to wait.'],
   weak: ['You mended one half. Now it is the other half.', 'Last time it nearly worked, and nearly is a long word at night.'], dry: ['The last bottle worked, and I had to be carried home.', 'More gently this time, Master. My heart remembers you.'],
   wrong: ['I swore [I|we] would not come back. Here [I am|we are].', 'My neighbours have a wager on you. I have put money on the other side.'],
   mud: ['[I am|He is] no longer green, thank you for asking.', 'The children still call [me|him] the frog.'], sent: ['The barber has nothing left to take. You, at least, were honest.', 'You sent [me|us] away once. The barber sent [me|us] back.'] };
+
+/** A caller with two pains names the second one plainly. */
+export const PART: Record<BookId, string> = { A: 'the head', B: 'the eyes', C: 'the teeth', D: 'the breath', E: 'the belly', F: 'the bones', G: 'the skin' };
+export const SECOND = ['And that is not all, Master. Now it is {part}, too.', 'And as if that were not enough: {part}.', 'That is the one thing. The other is {part}.'];
 
 export const ASK: Record<Question, { ask: string; note: string }> = {
   drink: { ask: 'What [do you|does he] eat and drink?', note: 'Table.' },
@@ -229,6 +261,86 @@ export const ANSWERS: Record<Cause, Record<Question, string[]>> = {
     sleep: ['“Not while there is light in the house opposite.”', '“Badly. They have a new bed next door. One hears it.”'],
     look: ['“At nobody! Sideways, perhaps.”', '“Over the fence. The fence is too low.”'],
     quarrel: ['“He began it. He bought a horse.”', '“No. [I wish|He wishes] everybody exactly what they deserve.”'] },
+  word: {
+    drink: ['“Little. There is something in the way, and it is not bread.”', '“One cup, for courage. It was not enough.”'],
+    sleep: ['“Badly. In the dark [I say|he says] it very well.”', '“[I practise|He practises] until two.”'],
+    look: ['“At a door. It is a green door.”', '“At somebody’s shoes. Higher [I do|he does] not dare.”'],
+    quarrel: ['“No. We have not said a word. That is it.”', '“We spoke of the weather. It was terrible.”'] },
+  dust: {
+    drink: ['“Beer, for the throat. There is a skin on it by noon.”', '“Everything crunches a little.”'],
+    sleep: ['“Well, and best before a holy day.”', '“Well. It is the day that coughs.”'],
+    look: ['“At [my|his] work. One sees it dance in the light.”', '“At the clock in the workshop, when one can see it.”'],
+    quarrel: ['“With the one who sweeps toward [me|him].”', '“With a pillow. The pillow won.”'] },
+  fright: {
+    drink: ['“Quickly, and with [my|his] back to the wall.”', '“Half of it. The other half [I spill|he spills].”'],
+    sleep: ['“With the candle burning, and the poker.”', '“Under the bed. It is taken above, one never knows by whom.”'],
+    look: ['“Behind the door. Did you hear that?”', '“Over [my|his] shoulder.”'],
+    quarrel: ['“With whom? Who is here?”', '“No! What do they say? Who sent you?”'] },
+  frog: {
+    drink: ['“From the pond, once. It was dark, and it was wet.”', '“Water. It goes down, and something says thank you.”'],
+    sleep: ['“Until it rains. Then it sings.”', '“With the mouth shut, to keep it in.”'],
+    look: ['“At flies, lately. [I|He] cannot explain it.”', '“Down the well. It is lonely, I think.”'],
+    quarrel: ['“With a stork. It would not leave [me|him] alone.”', '“No. It puts in a word now and then.”'] },
+  empty: {
+    drink: ['“[I have|He has] dined, thank you. Yesterday. Or before.”', '“Very well! There was soup. One could see the bottom.”'],
+    sleep: ['“Early. It is shorter that way.”', '“[I dream|He dreams] of dumplings.”'],
+    look: ['“At the baker’s window.”', '“At your bread, Master. Forgive me.”'],
+    quarrel: ['“With the belly. It says things before guests.”', '“With a pigeon, over a crust.”'] },
+  eel: {
+    drink: ['“Fish, on Friday. It was quick, and [I was|he was] quicker.”', '“Water, and then it swims.”'],
+    sleep: ['“It turns around three times, and then [I do|he does].”', '“Until it hears the river.”'],
+    look: ['“At the river. We both do.”', '“At the fishmonger, and he looks away.”'],
+    quarrel: ['“From within.”', '“With the fishmonger. He says it was a good fish.”'] },
+  wind: {
+    drink: ['“Beans. It is the season, and it is a long season.”', '“Cabbage, and beer upon the cabbage.”'],
+    sleep: ['“Alone, since Tuesday.”', '“Well. It is the others who do not.”'],
+    look: ['“At the dog. One always looks at the dog.”', '“Upon nobody. They stand behind [me|him] no more.”'],
+    quarrel: ['“With the choir. They say it was not in the music.”', '“No. They open the window, and say nothing.”'] },
+  worry: {
+    drink: ['“What does it cost? Then nothing.”', '“Bread. Four slices to the loaf, no, five, no.”'],
+    sleep: ['“Seventeen, eighteen, nineteen. And then once more.”', '“When the sum is right. It has not been right since Lent.”'],
+    look: ['“At the box. And then under the box.”', '“At the calendar. Friday comes from there.”'],
+    quarrel: ['“With an abacus.”', '“With the landlord, in [my|his] head. [I win|He wins] there.”'] },
+  idle: {
+    drink: ['“What stands within reach.”', '“They bring it to [me|him]. It is a kind house.”'],
+    sleep: ['“Yes. Also by day.”', '“In the chair. Why get up, only to lie down?”'],
+    look: ['“Out of the window. Always the same one.”', '“At those who walk. It looks tiring.”'],
+    quarrel: ['“No. One would have to go there.”', '“With the stairs, in spring.”'] },
+  load: {
+    drink: ['“Standing. There is a sack waiting.”', '“What the others leave. They were in a hurry.”'],
+    sleep: ['“Little. Somebody always needs something held.”', '“On the back, when it lets [me|him]. The baby lies on top.”'],
+    look: ['“At the ground. With a sack one sees only the ground.”', '“After everybody. Somebody has to.”'],
+    quarrel: ['“No. [I said|He said] yes.”', '“Quarrel? With people who need [me|him]?”'] },
+  dance: {
+    drink: ['“Everything, at the wedding. In between, one danced.”', '“Standing on one leg. The other will not wait.”'],
+    sleep: ['“The leg does not. It keeps time.”', '“[I kick|He kicks]. The bed has lost a board.”'],
+    look: ['“At the fiddler. He should be arrested.”', '“At [my|his] own foot, with surprise.”'],
+    quarrel: ['“With [my|his] shoes. They have left [me|him].”', '“No! There was music!”'] },
+  storm: {
+    drink: ['“Whatever is in the cellar. [I go|He goes] down there early.”', '“Well, when the swallows fly high.”'],
+    sleep: ['“Well in fair weather. Ask [me|him] again before the thunder.”', '“Until the wind turns.”'],
+    look: ['“At the clouds. We know one another.”', '“To the west. It comes from there.”'],
+    quarrel: ['“With the almanac. It was wrong, and the knee was right.”', '“With the priest. He asks for sun, and [I say|he says] no.”'] },
+  wool: {
+    drink: ['“Well, and with one hand. The other scratches.”', '“Nothing hot. Not in this shirt.”'],
+    sleep: ['“Without the shirt, like a prince.”', '“Well. It hangs on the chair, and itches the chair.”'],
+    look: ['“At [my|his] aunt. She smiles, and [I smile|he smiles].”', '“With envy, at people in linen.”'],
+    quarrel: ['“One does not quarrel with a gift.”', '“With a sheep. It was not the same sheep.”'] },
+  lie: {
+    drink: ['“Never! Only water! Always!” There is one spot more.', '“Strawberries. Yes. That is what it will be.”'],
+    sleep: ['“Like the just. Why do you look at my neck?”', '“At home! In [my|his] own bed! Who says otherwise?”'],
+    look: ['“At nobody. And she is only a cousin.”', '“Straight into the eyes, always.” It was said to the floor.'],
+    quarrel: ['“Never in my life.” There are two spots more.', '“No. And it was his fault, and I was not there.”'] },
+  flea: {
+    drink: ['“Quickly, between two bites. Not mine.”', '“At night it is they who dine.”'],
+    sleep: ['“In company.”', '“No. We hunt, with a candle and a thumb.”'],
+    look: ['“There! No. There!”', '“At the dog, with suspicion.”'],
+    quarrel: ['“With the innkeeper. He says they were here before him.”', '“With [my|his] own elbow.”'] },
+  scorch: {
+    drink: ['“Buttermilk. Most of it on the outside.”', '“Water, and then it hisses.”'],
+    sleep: ['“On the good side. There is one good side.”', '“Once too often, and out of doors.”'],
+    look: ['“Not into the sun. We are no longer friends.”', '“At [my|his] arm. There was more of it yesterday.”'],
+    quarrel: ['“With whoever clapped [me|him] on the shoulder.”', '“With the tree. Its shadow walked away.”'] },
 };
 
 export const ITEM: Record<Item, { name: string; smell: string }> = {
@@ -243,7 +355,7 @@ export const ITEM: Record<Item, { name: string; smell: string }> = {
 };
 export const POT = { empty: 'The water is hot, and knows nothing yet.',
   ring: 'It falls quiet. A thin ring floats upon it, as the book likes it.',
-  salted: 'The ring holds, and tastes of the sea.', full: 'It climbs the rim, and looks at you.' };
+  salted: 'The ring holds, and tastes of the sea.', half: 'One ring. It is the cure for one half. There is room for another.', rings: 'It falls quiet twice. Two thin rings float upon it, one within the other.', full: 'It climbs the rim, and looks at you.' };
 
 /** What the raven brings in the morning. */
 export const LETTER = {
@@ -251,14 +363,24 @@ export const LETTER = {
     air: ['{n} is well, recalls everything, and wishes it were otherwise.'], venus: ['{n} ate two dinners, and asked what day it was.'],
     worm: ['{n} spat, looked, and has put it in a jar to show people.'], cold: ['{n} can whistle again, and does.'], rage: ['{n} slept without a sound, woke, and told the landlord everything.'],
     blood: ['{n} has a cheek like other people, and has refused a sausage.'], smoke: ['{n} sees clearly, and has gone to talk to the stork.'], script: ['{n} looked up from the page, and was surprised by the weather.'],
-    moon: ['{n} woke in the right bed, and has one cat.'], envy: ['{n} looked at the neighbour’s horse, and it was only a horse.'] } as Record<Cause, string[]>,
+    moon: ['{n} woke in the right bed, and has one cat.'], envy: ['{n} looked at the neighbour’s horse, and it was only a horse.'],
+    word: ['{n} has said it. The answer was: I know, since Easter.'], dust: ['{n} sneezed once, and the whole street has been swept.'], fright: ['{n} said boo to a cow. The cow is not well.'], frog: ['{n} coughed, and something hopped away. It has been seen in the font.'],
+    empty: ['{n} ate a whole loaf, and has asked who the bread was for.'], eel: ['{n} is alone again. The river has been informed.'], wind: ['{n} went out into a field, and three trees are down.'], worry: ['{n} has counted once, and slept. There were twenty.'],
+    idle: ['{n} has walked around the house, and found a garden behind it.'], load: ['{n} was asked to carry something, and said no. People came to look.'], dance: ['{n} stands on both feet. The fiddler has been forgiven.'], storm: ['{n} is well. The farmers are furious.'],
+    wool: ['{n} wears linen, and the saint has gone to the moths.'], lie: ['{n} has a white neck, and a great deal to explain.'], flea: ['{n} sleeps alone. The guests have moved to the mayor.'], scorch: ['{n} has a new skin, and keeps the old one in a book.'] } as Record<Cause, string[]>,
   wrong: { fire: '{n} is cold as a fish, and speaks only of winter. {part}',
     water: 'Nobody will sit near {n}. {part}',
     air: '{n} slept a day and a night, and woke. {part}',
     venus: '{n} has fallen in love with the bottle. {part}',
     worm: 'Dogs follow {n}, and vampires do not. {part}', cold: '{n} has a tongue like a hearth, and weeps honey. {part}', rage: '{n} told everybody the truth, and has to move house. {part}', blood: '{n} is as pale as a candle, and sneezes snow. {part}',
-    smoke: '{n} smells like a spring meadow. {part}', script: '{n} has read the whole Bible aloud, twice. {part}', moon: '{n} has howled, but only a little. {part}', envy: '{n} has made a face since midnight, and it stays. {part}' } as Record<Cause, string>,
+    smoke: '{n} smells like a spring meadow. {part}', script: '{n} has read the whole Bible aloud, twice. {part}', moon: '{n} has howled, but only a little. {part}', envy: '{n} has made a face since midnight, and it stays. {part}',
+    word: '{n} has proposed to four people. {part}', dust: '{n} sneezes, and it smells of roses. {part}', fright: '{n} is so calm that they held a mirror to the mouth. {part}', frog: '{n} breathed on a candle, and it went out in fear. {part}',
+    empty: '{n} has eaten the bottle’s cork, and wants more. {part}', eel: '{n} can stand on one leg, and cannot stop. {part}', wind: '{n} was put out of doors, and then the door was put out. {part}', worry: '{n} has forgotten how to count, and is happy. {part}',
+    idle: '{n} walked to the next town, and they had to send a cart. {part}', load: '{n} lay down, and says no in the sleep. {part}', dance: '{n} has one cold foot, and it points north. {part}', storm: '{n} thundered all night. {part}',
+    wool: '{n} sits in the kitchen without a shirt, and receives guests. {part}', lie: '{n} told the truth at a funeral. {part}', flea: '{n} smells so that even the dog has asked for a room. {part}', scorch: '{n} was painted with a feather, and laughed until dawn. {part}' } as Record<Cause, string>,
   weak: '{n} is half cured. One side sends its thanks.',
+  both: '{n} is whole again, above and below, and has walked twice past the barber’s window to show it.',
+  half: '{n} is mended in one place, and howls in the other.',
   dry: '{n} is cured, but the heart ran dry, and four men had to carry.',
   mud: '{n} turned green, then blue, and wants the money back.',
   sent: '{n} went to the barber, and was bled. They say you were honest, at least.',

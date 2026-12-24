@@ -53,6 +53,23 @@ SYM.update({
  'smoke':'<path d="M14 54C6 42 22 34 14 22C10 16 12 10 16 7M31 54C23 42 39 34 31 22C27 16 29 10 33 7M48 54C40 42 56 34 48 22C44 16 46 10 50 7"/>',
  'script':'<path d="M9 12H49M9 24H49M9 36H32M9 48H24"/><path d="M34 54L38 42L54 26L58 32L42 48Z"/>',
  'envy':'<path d="M5 31Q31 8 57 31Q31 54 5 31Z"/><circle cx="43" cy="31" r="8"/><path d="M43 31h.1M12 12L20 18M31 6V13"/>'})
+SYM.update({
+ 'word':'<path d="M8 10H54V38H30L18 52V38H8Z"/><path d="M20 18L42 30M42 18L20 30"/>',
+ 'dust':'<path d="M6 40Q18 26 31 40T56 40M6 54Q18 40 31 54T56 54"/><path d="M14 20h.1M26 10h.1M36 24h.1M48 14h.1" stroke-width="9"/>',
+ 'fright':'<path d="M34 4L14 34H30L24 58L48 24H32Z"/>',
+ 'frog':'<path d="M8 40C8 22 54 22 54 40C54 54 8 54 8 40Z"/><circle cx="18" cy="20" r="8"/><circle cx="44" cy="20" r="8"/><path d="M18 42Q31 50 44 42"/>',
+ 'empty':'<path d="M6 28H56C56 46 46 54 31 54S6 46 6 28Z"/><path d="M31 6V18M25 12H37" opacity="0"/><path d="M18 14Q31 4 44 14"/>',
+ 'eel':'<path d="M8 50C24 56 22 34 32 34S42 50 50 42S50 14 38 12C28 10 24 20 30 24"/><path d="M38 20h.1" stroke-width="8"/>',
+ 'wind':'<path d="M6 22H38C50 22 50 6 39 8M6 34H48C60 34 58 52 46 48M6 46H28C38 46 36 58 28 56"/>',
+ 'worry':'<path d="M10 10V50M20 10V50M30 10V50M40 10V50M4 40L48 18M54 46h.1"/>',
+ 'idle':'<path d="M16 6V56M16 34H46V56M16 20Q28 14 28 34"/>',
+ 'load':'<path d="M31 58V36M14 58H48M12 30C2 8 60 8 50 30C46 38 16 38 12 30Z"/>',
+ 'dance':'<circle cx="31" cy="10" r="6"/><path d="M31 18L28 36L12 54M28 36L46 40L42 56M10 18L30 24L52 12"/>',
+ 'storm':'<path d="M14 32C2 30 6 14 18 18C20 4 42 4 42 18C58 14 60 32 48 32Z"/><path d="M32 34L24 46H36L28 58"/>',
+ 'wool':'<path d="M20 8L4 18L12 30L17 26V56H45V26L50 30L58 18L42 8Q31 18 20 8Z"/><path d="M24 38h.1M34 32h.1M36 46h.1" stroke-width="7"/>',
+ 'lie':'<path d="M6 24C18 12 26 18 31 22C36 18 44 12 56 24C52 42 38 40 31 32C24 40 10 42 6 24Z"/><path d="M16 26H22M40 26H46M12 54h.1M31 50h.1M50 54h.1" stroke-width="7"/>',
+ 'flea':'<path d="M14 34C14 14 44 10 48 30C50 42 30 46 14 34Z"/><path d="M20 40L10 54M30 42L26 56M42 38L56 48L50 58M14 32L4 28M38 24h.1"/>',
+ 'scorch':'<path d="M31 18A13 13 0 1 0 31 44A13 13 0 1 0 31 18Z"/><path d="M31 4V10M31 52V58M4 31H10M52 31H58M12 12L16 16M46 46L50 50M50 12L46 16M12 50L16 46"/>'})
 veil2=lambda c,b:veil(c)+f'<path d="M206 170Q250 138 294 170L296 188Q250 154 204 188Z" fill="{b}" {st(4)}/>'
 LONG=lambda c:f'<path d="M204 170C186 210 190 260 172 322Q196 334 210 318C214 280 206 230 212 196ZM296 170C314 210 310 260 328 322Q304 334 290 318C286 280 294 230 288 196Z" fill="{c}" {st(5)}/><path d="M194 230Q196 280 184 314M306 230Q304 280 316 314" fill="none" {st(3)}/>'
 loaf=lambda x,y:f'<g transform="translate({x} {y})"><path d="M-30 8C-34-16 34-16 30 8Q0 16-30 8Z" fill="#c98a3a" {st(4.5)}/><path d="M-14-8l5 12M0-10l3 13M14-8l1 11" {st(3)}/></g>'
@@ -79,7 +96,35 @@ tooth=f'''{crown(260,206,.92)}<path d="M170 252C190 216 236 236 260 240C284 236 
 eye=f'''{''.join(f'<path d="M{260+R_*0+ (96)*math.cos(a-.07):.0f} {306+96*math.sin(a-.07):.0f}L{260+(r2)*math.cos(a):.0f} {306+r2*math.sin(a):.0f}L{260+96*math.cos(a+.07):.0f} {306+96*math.sin(a+.07):.0f}Z" fill="{[GOLD,RED][i%2]}" {st(3.5)}/>' for i in range(24) for a in [i*math.pi/12] for r2 in [146 if i%2==0 else 126] for R_ in [0])}<circle cx="260" cy="306" r="100" fill="{PAP}" {st(5)}/>
 <path d="M150 306Q260 206 370 306Q260 406 150 306Z" fill="{WH}" {st(8)}/><circle cx="260" cy="304" r="44" fill="{BLUE}" {st(6)}/><path d="M260 304m-36 0a36 36 0 1 0 72 0a36 36 0 1 0-72 0" fill="none" stroke="{GOLD}" stroke-width="4" stroke-dasharray="3 8"/><circle cx="260" cy="304" r="20" fill="{INK}"/><path d="M266 292a8 8 0 1 0 8 10a10 10 0 0 1-8-10Z" fill="{WH}"/><path d="M164 282Q260 188 356 282M186 262l-14-16M218 240l-9-20M260 232v-22M302 240l9-20M334 262l14-16" fill="none" {st(6)}/>
 <g fill="#7fb6e8" {st(4)}><path d="M208 356C198 374 200 386 208 386S218 374 208 356Z"/><path d="M260 366C248 388 250 402 260 402S272 388 260 366Z"/><path d="M312 356C302 374 304 386 312 386S322 374 312 356Z"/></g><path d="M196 414H324Q320 452 280 456V468H300V478H220V468H240V456Q200 452 196 414Z" fill="{GOLD}" {st(6)}/><path d="M206 420Q260 434 314 420" fill="none" {st(4)}/>'''
-J2={'emblem-c':(emblem_of('VERMIS · IN · DENTE · DOLOR · IN · CRVMENA · ',tooth,(('worm',GR),('cold','#cfe3e6'),('rage',GOLD),('blood',RED))),1.6),'emblem-b':(emblem_of('OCVLVS · OMNIA · VIDET · SE · IPSVM · NON · VIDET · ',eye,(('smoke','#7f8aa3'),('script',GOLD),('moon',BLUE),('envy',GR))),1.6)}
+small=lambda g:f'<g transform="translate(260 320) scale(.88) translate(-260 -322)">{g}</g>'
+VI='#4a2a8a'; OR='#d98a1e'
+rb=lambda y,w,h,e:f'M260 {y}C{260-w*.55:.0f} {y-30} {260-w} {y-2} {260-w} {y+h*.5:.0f}S{260-w*.86:.0f} {y+h} {260-e} {y+h}'
+rib=lambda *q:f'<path d="{rb(*q)}" fill="none" stroke="{INK}" stroke-width="23"/><path d="{rb(*q)}" fill="none" stroke="{WH}" stroke-width="12"/>'
+mir=lambda s:f'{s}<g transform="translate(520 0) scale(-1 1)">{s}</g>'
+cage=f'''<path d="M260 200C160 200 122 280 134 350C146 424 210 456 260 456S374 424 386 350C398 280 360 200 260 200Z" fill="{VI}" {st(6)}/>
+{mir(rib(228,100,66,84)+rib(268,120,78,96)+rib(312,124,78,98)+rib(356,112,64,84))}<path d="M178 432H342" stroke="{INK}" stroke-width="15"/><path d="M178 432H342" stroke="{GOLD}" stroke-width="6"/>
+<path d="M238 398v32M264 398v32M226 432h22M254 432h22" {st(7)}/><path d="M196 378C168 316 204 258 256 262C266 230 314 226 326 256L358 268L328 280C338 344 300 402 242 398L184 428L168 414L204 386Z" fill="{RED}" {st(7)}/><path d="M206 344C212 304 252 292 284 312C282 350 246 374 206 344Z" fill="{GOLD}" {st(5.5)}/><path d="M222 342Q246 346 268 322M216 326Q240 326 258 308" fill="none" {st(3.5)}/><circle cx="302" cy="256" r="8" fill="{WH}" {st(4)}/><circle cx="304" cy="256" r="2.5" fill="{INK}"/><path d="M326 256L358 268L328 280Z" fill="{GOLD}" {st(5)}/>
+{crown(260,196,.8)}'''
+kettle2=f'''<g transform="rotate(38 260 320)"><path d="M250 474V262" {st(20)}/><path d="M250 474V262" stroke="{GOLD}" stroke-width="10"/><ellipse cx="250" cy="216" rx="25" ry="38" fill="{GOLD}" {st(6)}/></g><g transform="rotate(-38 260 320)"><path d="M270 474V262" {st(20)}/><path d="M270 474V262" stroke="{GOLD}" stroke-width="10"/><path d="M248 178V222Q248 254 270 254T292 222V178L282 178V218H275V178H265V218H258V178Z" fill="{GOLD}" {st(5)}/></g>
+<path d="M176 424L160 456M344 424L360 456" stroke="{INK}" stroke-width="20"/><path d="M158 268C128 330 144 440 260 440S392 330 362 268Z" fill="{OR}" {st(7)}/><path d="M146 262Q260 238 374 262Q382 284 366 288Q260 308 154 288Q138 284 146 262Z" fill="{RED}" {st(6)}/><path d="M166 312Q160 350 176 382" fill="none" stroke="{WH}" stroke-width="8"/>
+<path d="M196 330Q214 314 234 330M324 330Q306 314 286 330" fill="none" {st(6)}/><circle cx="216" cy="342" r="8" fill="{INK}"/><circle cx="304" cy="342" r="8" fill="{INK}"/><path d="M206 372Q260 424 314 372Q260 386 206 372Z" fill="{RED}" {st(5)}/><path d="M226 384L230 394L240 388M296 383L290 394L280 388" fill="{WH}" {st(3)}/><circle cx="188" cy="364" r="11" fill="{RED}" opacity=".7"/><circle cx="332" cy="364" r="11" fill="{RED}" opacity=".7"/>
+{crown(260,232,.8)}'''
+bn=lambda d,w=20:f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{w}"/><path d="{d}" fill="none" stroke="{WH}" stroke-width="{w-10}"/>'
+kn=lambda x,y,r=9:f'<circle cx="{x}" cy="{y}" r="{r}" fill="{WH}" {st(4.5)}/>'
+bones2=f'''<path d="M130 436Q260 462 390 436L376 452Q260 476 144 452Z" fill="{GR}" {st(5)}/>
+{bn("M250 366L206 398L226 442")}{bn("M226 442L198 446")}{bn("M272 366L330 372L338 318")}{bn("M338 318L366 312")}{kn(206,398)}{kn(330,372)}{kn(250,366)}{kn(272,366)}
+<path d="M226 350Q260 336 296 350L286 376Q260 366 238 376Z" fill="{WH}" {st(5)}/>{bn("M260 270V352",22)}{bn("M222 286Q260 268 298 286",16)}{bn("M224 306Q260 292 296 306",16)}{bn("M230 326Q260 314 290 326",15)}
+{bn("M224 284L176 300L160 250")}{bn("M298 284L346 262L366 212")}{kn(176,300)}{kn(346,262)}{kn(224,284)}{kn(298,284)}{bn("M160 250L146 236M160 250L162 230M160 250L174 236",13)}{bn("M366 212L354 196M366 212L370 192M366 212L384 202",13)}
+<path d="M224 222C222 184 298 184 296 222C296 238 288 244 286 252V266H234V252C230 244 224 238 224 222Z" fill="{WH}" {st(6)}/><circle cx="245" cy="224" r="10" fill="{INK}"/><circle cx="276" cy="224" r="10" fill="{INK}"/><path d="M260 236l-5 9h10ZM246 254v11M260 254v11M274 254v11" {st(3.5)}/>{crown(260,190,.62)}
+<g fill="{RED}" {st(4)}><path d="M142 366v-36l26-8v34" fill="none"/><circle cx="134" cy="368" r="9"/><circle cx="160" cy="358" r="9"/><path d="M376 404v-34" fill="none"/><circle cx="368" cy="406" r="9"/></g>'''
+hand2=f'''<path d="M206 472V410C180 388 162 356 150 330C142 310 162 298 176 314L200 344V228C200 206 226 206 228 228V300V204C228 180 256 180 258 204V298V212C258 190 286 190 288 212V304V240C288 220 314 220 314 240V350C314 384 304 400 296 412V472Z" fill="{SK}" {st(7)}/><path d="M198 440H304L310 482Q256 494 192 482Z" fill="{BLUE}" {st(6)}/><path d="M196 456Q256 468 306 456" fill="none" stroke="{GOLD}" stroke-width="7"/>
+<path d="M206 366Q240 340 292 358M216 392Q250 380 276 400M206 254h16M234 236h18M264 246h18M292 268h16" fill="none" {st(3.5)}/><g fill="{RED}" {st(3.5)}><circle cx="238" cy="330" r="10"/><circle cx="276" cy="336" r="8"/><circle cx="256" cy="370" r="9"/><circle cx="214" cy="282" r="7"/><circle cx="244" cy="268" r="6"/><circle cx="228" cy="414" r="8"/><circle cx="282" cy="414" r="7"/><circle cx="300" cy="312" r="6"/><circle cx="186" cy="340" r="6"/></g>
+<g transform="translate(352 268)"><path d="M-30 28L-44 60M-8 32L-12 66M18 24L46 38L38 64M-36-2L-58-12M-34 10L-60 12" fill="none" {st(7)}/><path d="M-42 12C-44-34 36-46 42 2C44 34-10 46-42 12Z" fill="{BR}" {st(6)}/><path d="M-14-26Q0 4-10 34M10-28Q24 0 14 28" fill="none" {st(4)}/><circle cx="-28" cy="0" r="6" fill="{GOLD}" {st(3)}/><g transform="rotate(-28)">{crown(-26,-36,.42)}</g></g>'''
+J2={'emblem-d':(emblem_of('SPIRITVS · INTRAT · SPIRITVS · EXIT · SEMEL · NON · REDIT · ',small(cage),(('word',VI),('dust','#c9a86a'),('fright',GOLD),('frog',GR))),1.6),
+ 'emblem-e':(emblem_of('VENTER · NON · MENTITVR · SED · INTERRVMPIT · ',small(kettle2),(('empty','#cfe3e6'),('eel',GR),('wind','#7f8aa3'),('worry',RED))),1.6),
+ 'emblem-f':(emblem_of('PORTO · TE · HODIE · CRAS · TV · ME · PORTABIS · ',small(bones2),(('idle',BR),('load',RED),('dance',GOLD),('storm',BLUE))),1.6),
+ 'emblem-g':(emblem_of('LINGVA · TACET · COLLVM · RVBET · VERITAS · PRVRIT · ',small(hand2),(('wool',PAP),('lie',RED),('flea',BR),('scorch',GOLD))),1.6),
+ 'emblem-c':(emblem_of('VERMIS · IN · DENTE · DOLOR · IN · CRVMENA · ',tooth,(('worm',GR),('cold','#cfe3e6'),('rage',GOLD),('blood',RED))),1.6),'emblem-b':(emblem_of('OCVLVS · OMNIA · VIDET · SE · IPSVM · NON · VIDET · ',eye,(('smoke','#7f8aa3'),('script',GOLD),('moon',BLUE),('envy',GR))),1.6)}
 def torch(x,y,q=0): return f'<g transform="translate({x} {y}) rotate({q})"><path d="M0 90V10" stroke="{INK}" stroke-width="13"/><path d="M0 90V10" stroke="{BR}" stroke-width="5"/><path d="M0 14C-18 12-20-8-10-22C-8-12-4-12-2-16C-6-32 4-42 8-54C16-42 12-32 18-24C24-8 18 12 0 14Z" fill="{RED}" {st(4.5)}/><path d="M1 10C-8 8-8-4-2-12C2-6 4-14 5-20C12-8 10 8 1 10Z" fill="{GOLD}" {st(2.5)}/></g>'
 def fork(x,y,q=0): return f'<g transform="translate({x} {y}) rotate({q})"><path d="M0 110V6M-14-26V-6Q-14 6 0 6T14-6V-26M0 6V-30" fill="none" stroke="{INK}" stroke-width="11"/><path d="M0 110V6" stroke="{BR}" stroke-width="4"/><path d="M-14-26V-6Q-14 6 0 6T14-6V-26M0 6V-30" fill="none" stroke="#c9d0dc" stroke-width="4"/></g>'
 wall='<path d="M60 236'+''.join('h26v-26h26v26' for _ in range(8))+'V560H60Z"'

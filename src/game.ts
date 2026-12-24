@@ -1,6 +1,6 @@
-import { AGAIN, ANSWERS, BANISHED, CLUES, HEART, LAMENT, LETTER, PEOPLE, RANK, voice, type HeadCause, type Person } from './texts';
-import { BOOK_IDS, CAUSES, ITEMS, LIBRARY, REMEDY, type BookId, type Cause, type Item, type Pot } from './library';
-export { BOOK_IDS, CAUSES, ITEMS, LIBRARY, REMEDY, type BookId, type Cause, type Item, type Pot } from './library';
+import { AGAIN, ANSWERS, BANISHED, CLUES, HEART, LAMENT, LETTER, PART, PEOPLE, RANK, SECOND, voice, type HeadCause, type Person } from './texts';
+import { BOOK_IDS, CAUSES, ITEMS, LIBRARY, PAIRS, REMEDY, bookOf, both, type BookId, type Cause, type Item, type Pot } from './library';
+export { BOOK_IDS, CAUSES, ITEMS, LIBRARY, PAIRS, REMEDY, bookOf, both, type BookId, type Cause, type Item, type Pot } from './library';
 
 export const QUESTIONS = ['drink', 'sleep', 'look', 'quarrel'] as const;
 export type Question = (typeof QUESTIONS)[number];
@@ -16,13 +16,13 @@ export const callers = (day: number, fame: number) => FIRST[day] ?? (fame >= 20 
 export const DUES = { rentFrom: 2, rentMax: 8, guildName: 12, spared: 30, share: 8, chalk: 3 };
 export interface Bill { rent: number; guild: number; tax: number; short: number }
 export function dues(day: number, gold: number, fame: number, books: number, member: boolean): Bill {
-  const rent = day < DUES.rentFrom ? 0 : Math.min(DUES.rentMax, 1 + Math.floor(day / 10)), guild = member || fame >= DUES.guildName ? books : 0, left = gold - rent - guild;
+  const rent = day < DUES.rentFrom ? 0 : Math.min(DUES.rentMax, 1 + Math.floor(day / 10)), guild = member || fame >= DUES.guildName ? Math.ceil(books / 2) : 0, left = gold - rent - guild;
   return { rent, guild, tax: Math.floor(Math.max(0, left - DUES.spared) / DUES.share), short: Math.max(0, -left) };
 }
 /** The city passes judgement after every ten evenings. */
 export const TERM = 10;
 /** When new things begin: misleading asides and the aged; pains of a book you do not own; laments that lie. */
-export const FROM = { asides: 2, strangers: 3, lies: 5, rich: 5, manyLies: 15 };
+export const FROM = { asides: 2, strangers: 3, lies: 5, rich: 5, twins: 10, manyLies: 15 };
 export const RICH_NAME = 5;
 
 export interface Case {
@@ -31,6 +31,8 @@ export interface Case {
   open: number; clue: number;
   /** The cause the lament pretends to. The answers are always true. */
   lie?: Cause;
+  /** A second pain, from another book. One bottle must cure both. */
+  twin?: Cause;
   /** Somebody of rank pays: double gold, and the whole city listens. */
   rich?: boolean;
   /** How the last visit ended, for those who come again. */
@@ -60,8 +62,16 @@ const unsalted = (p: Pot): Pot => ({ ...p, salt: 0 });
 /** Which remedy lies in the pot, whatever salt was added. */
 export const remedyIn = (p: Pot, causes: readonly Cause[] = CAUSES): Cause | undefined => causes.find(c => same(REMEDY[c], unsalted(p)));
 
-export function judge(cause: Cause, old: boolean, p: Pot): Outcome {
+/** Which two remedies lie in the pot together. */
+export const pairIn = (p: Pot, causes: readonly Cause[] = CAUSES) => PAIRS.find(([a, b]) => causes.includes(a) && causes.includes(b) && same(both(a, b), unsalted(p)));
+
+export function judge(cause: Cause, old: boolean, p: Pot, twin?: Cause): Outcome {
   const exact = remedyIn(p), salt = p.salt ?? 0;
+  if (twin) {
+    if (same(both(cause, twin), unsalted(p))) return old && salt === 0 ? 'dry' : salt === (old ? 1 : 0) ? 'cured' : 'weak';
+    if (exact === twin || exact === cause || kinds(p) === kinds(both(cause, twin))) return 'weak';
+    return exact || pairIn(p) ? 'wrong' : 'mud';
+  }
   if (exact === cause) return old && salt === 0 ? 'dry' : salt === (old ? 1 : 0) ? 'cured' : 'weak';
   if (exact) return 'wrong';
   return kinds(p) === kinds(REMEDY[cause]) ? 'weak' : 'mud';
@@ -72,8 +82,12 @@ export const REWARD: Record<Outcome, [gold: number, fame: number]> = {
   cured: [5, 1], weak: [1, 0], dry: [1, 0], wrong: [0, -1], mud: [-FEE, -1], sent: [0, 0],
 };
 
-export const feeOf = (c: Case) => (c.rich ? FEE * 2 : FEE);
-export const rewardOf = (c: Case): [gold: number, fame: number] => { const [g, f] = REWARD[c.outcome!]; return c.rich ? [g * 2, f < 0 ? f * 3 : f * 2] : [g, f]; };
+/** The pains of the lost books are paid better, and two pains are paid twice. */
+export const feeOf = (c: Case) => (FEE + (LIBRARY[c.book].found ? 2 : 0)) * (c.rich || c.twin ? 2 : 1);
+export const rewardOf = (c: Case): [gold: number, fame: number] => {
+  const [base, f] = REWARD[c.outcome!], g = base + (c.outcome === 'cured' && LIBRARY[c.book].found ? 2 : 0), gold = c.outcome === 'mud' ? -feeOf(c) : c.rich || c.twin ? g * 2 : g;
+  return [gold, c.rich && f < 0 ? f * 3 : (c.rich || c.twin) && f > 0 ? f * 2 : f];
+};
 
 export class Game {
   s: State;
@@ -108,10 +122,11 @@ export class Game {
   /** Who knocks this evening, and with what. */
   private gather(before: string[] = []) {
     const s = this.s, n = callers(s.day, s.fame), a = s.cases.length, recent = new Set(s.cases.slice(-4).map(c => c.person));
-    const wanted = BOOK_IDS.filter(b => !s.books.includes(b)).sort((x, y) => LIBRARY[x].price - LIBRARY[y].price);
+    const wanted = this.stall();
     const stranger = s.day >= FROM.strangers && n > 1 && wanted.length && this.rnd() < .5 ? Math.floor(this.rnd() * n) : -1;
     const liar = s.day >= FROM.lies && this.rnd() < .65 ? Math.floor(this.rnd() * n) : -1, second = s.day >= FROM.manyLies && this.rnd() < .4 ? Math.floor(this.rnd() * n) : -1;
     const rich = s.day >= FROM.rich && s.fame >= RICH_NAME && this.rnd() < .4 ? Math.floor(this.rnd() * n) : -1;
+    const twin = s.day >= FROM.twins && this.rnd() < .45 ? Math.floor(this.rnd() * n) : -1;
     const seen = new Set(s.cases.map(c => c.person)), again = s.day >= 5 && this.rnd() < .5 ? n - 1 : -1;
     for (let i = 0; i < n; i++) {
       const old = s.cases.filter(c => c.outcome && c.gold !== undefined);
@@ -124,7 +139,9 @@ export class Game {
       if (book !== 'A') { c.open = +this.draw('open' + book, LAMENT[book].open.map((_, j) => '' + j)); c.clue = +this.draw('clue' + say, CLUES[say as Exclude<Cause, HeadCause>].map((_, j) => '' + j)); }
       if (say !== cause) c.lie = say;
       if (i === rich) c.rich = true;
-      if (last && this.rnd() < .7) c.back = last.outcome;
+      const other = i === twin && !c.lie && !c.rich && i !== stranger ? PAIRS.filter(p => p.includes(cause)).map(([x, y]) => (x === cause ? y : x)).filter(x => this.known.includes(x)) : [];
+      if (other.length) c.twin = this.shuffled(other)[0];
+      if (last && !c.twin && this.rnd() < .7) c.back = last.outcome;
       s.cases[a + i] = c;
     }
     s.from = a; s.to = a + n; s.fresh = undefined;
@@ -134,6 +151,8 @@ export class Game {
   get person(): Person { return personOf(this.case); }
   get candles() { return CANDLES - this.case.asked.length; }
   get rank() { return [...RANK].reverse().find(([n]) => this.s.fame >= n)![1]; }
+  /** What the bookseller has to offer: two books at most, the cheaper first. */
+  stall(): BookId[] { return BOOK_IDS.filter(b => !this.s.books.includes(b) && this.s.day + 1 >= LIBRARY[b].found).sort((x, y) => LIBRARY[x].price - LIBRARY[y].price).slice(0, 2); }
   /** All the causes in the books of this shelf. */
   get known(): Cause[] { return this.s.books.flatMap(b => LIBRARY[b].causes); }
 
@@ -141,10 +160,12 @@ export class Game {
   /** The lament. From the third evening on, a sentence that may mislead is mixed in; from the sixth, some of it is untrue. */
   lament(): string[] {
     const p = this.person, c = this.case, t = !!p.third, say = c.lie ?? c.cause;
-    const open = c.book === 'A' ? p.open : voice(LAMENT[c.book].open[c.open], t), clue = c.book === 'A' ? p.clue[say as HeadCause] : voice(CLUES[say as Exclude<Cause, HeadCause>][c.clue], t);
+    const open = c.book === 'A' ? p.open : voice(LAMENT[c.book].open[c.open], t), hint = (k: Cause) => (bookOf(k) === 'A' ? p.clue[k as HeadCause] : voice(CLUES[k as Exclude<Cause, HeadCause>][c.clue], t)), clue = hint(say);
+    if (c.twin) return [open, clue, SECOND[this.s.turn % SECOND.length].replace('{part}', PART[bookOf(c.twin)]), hint(c.twin), p.close];
     return [...(c.back ? [voice(AGAIN[c.back][this.s.turn % AGAIN[c.back].length], t)] : []), open, ...(!c.back && (this.s.day >= FROM.asides || (t && c.book === 'A')) ? [p.aside] : []), clue, p.close];
   }
-  answer(q: Question) { const a = ANSWERS[this.case.cause][q]; return voice(a[(this.case.pick + QUESTIONS.indexOf(q)) % a.length], !!this.person.third); }
+  /** With two pains, every other question brings up the second one. */
+  answer(q: Question) { const c = this.case, a = ANSWERS[c.twin && QUESTIONS.indexOf(q) % 2 ? c.twin : c.cause][q]; return voice(a[(this.case.pick + QUESTIONS.indexOf(q)) % a.length], !!this.person.third); }
   ask(q: Question) { if (this.candles > 0 && !this.case.asked.includes(q)) { this.case.asked.push(q); return true; } return false; }
 
   add(k: Item) {
@@ -154,7 +175,7 @@ export class Game {
   pour() { this.s.pot = {}; this.s.last = undefined; }
   private pay(n: number) { if (this.s.gold < n) return false; this.s.gold -= n; this.s.spent += n; return true; }
   buy(k: Item) { if (!this.pay(PRICE[k])) return false; this.s.stock[k]++; return true; }
-  buyBook(b: BookId) { if (this.s.books.includes(b) || !this.pay(LIBRARY[b].price)) return false; this.s.books = BOOK_IDS.filter(x => x === b || this.s.books.includes(x)); this.s.fresh = b; return true; }
+  buyBook(b: BookId) { if (!this.stall().includes(b) || !this.pay(LIBRARY[b].price)) return false; this.s.books = BOOK_IDS.filter(x => x === b || this.s.books.includes(x)); this.s.fresh = b; return true; }
 
   /** Hand the bottle over and take the fee. */
   give() { this.case.given = { ...this.s.pot }; this.s.gold += feeOf(this.case); this.next(); }
@@ -166,7 +187,7 @@ export class Game {
     this.s.turn++;
     if (this.s.turn < this.s.to) { this.s.view = 'door'; return; }
     for (const c of this.letters()) {
-      c.outcome ??= judge(c.cause, !!personOf(c).old, c.given ?? {});
+      c.outcome ??= judge(c.cause, !!personOf(c).old, c.given ?? {}, c.twin);
       const [g, f] = rewardOf(c), before = this.s.gold;
       this.s.gold = Math.max(0, before + g); c.gold = this.s.gold - before; this.s.fame += f;
     }
@@ -194,12 +215,12 @@ export class Game {
   /** Everybody whose fate is known. */
   past() { return this.s.cases.filter(c => c.outcome && c.gold !== undefined); }
   /** The causes this doctor has proved with a cure, and the bottle that did it. */
-  proved() { return CAUSES.flatMap(k => { const c = this.past().find(x => x.outcome === 'cured' && x.cause === k); return c ? [{ cause: k, pot: unsalted(c.given!) }] : []; }); }
+  proved() { return CAUSES.flatMap(k => { const c = this.past().find(x => x.outcome === 'cured' && (x.cause === k || x.twin === k)); return c ? [{ cause: k, pot: REMEDY[k] }] : []; }); }
   touchHeart() { return HEART[this.s.heart++ % HEART.length]; }
 }
 
 export const personOf = (c: Case) => PEOPLE.find(p => p.id === c.person)!;
 export function letter(c: Case): string {
-  const o = c.outcome!, t = o === 'cured' ? LETTER.cured[c.cause][0] : o === 'wrong' ? LETTER.wrong[remedyIn(c.given!)!] : LETTER[o];
+  const o = c.outcome!, t = c.twin && (o === 'cured' || o === 'weak') ? LETTER[o === 'cured' ? 'both' : 'half'] : o === 'cured' ? LETTER.cured[c.cause][0] : o === 'wrong' ? LETTER.wrong[remedyIn(c.given!) ?? pairIn(c.given!)![0]] : LETTER[o];
   return t.replace('{n}', personOf(c).name).replace('{part}', LIBRARY[c.book].part);
 }
