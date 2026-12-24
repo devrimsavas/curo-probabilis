@@ -201,6 +201,14 @@ describe('news in the city', () => {
     });
     console.log('callers from the news', count, 'inspectors', spies, 'geese', geese); for (const [a, b] of Object.values(count)) expect(a / b).toBeGreaterThan(.5); expect(geese).toBeGreaterThan(20);
   });
+  it('opens the fair for one walk: the cards are true, the jar is full, and every stall is visited once', () => {
+    for (let n = 1; n < 40; n++) {
+      const g = new Game(seeded(n)); while (g.s.view !== 'morning') g.send(); g.s.omen = 'fair'; g.s.gold = 20; g.evening(); expect(g.s.view).toBe('fair');
+      const name = g.s.fame, all = ITEMS.reduce((x, k) => x + g.s.stock[k], 0), go = (k: 'cards' | 'jar' | 'eel') => g.visit(k, c => c, i => i);
+      expect(go('cards')).toBe(true); expect(g.s.heard).toContain(g.s.cases[g.s.from].cause); expect(go('cards')).toBe(false); expect(go('jar')).toBe(true); expect(ITEMS.reduce((x, k) => x + g.s.stock[k], 0)).toBe(all + 3); expect(go('eel')).toBe(true); expect(g.s.fame).toBe(name + 1); expect(g.s.gold).toBe(15);
+      g.s.view = 'door'; expect(go('eel')).toBe(false);
+    }
+  });
   it('pays and punishes twice under the eyes of the barber, and frees the friend of the inspector from dues', () => {
     const g = new Game(seeded(2)); Object.assign(g.case, { rival: true, outcome: 'cured' }); expect(rewardOf(g.case)[1]).toBe(2); g.case.outcome = 'wrong'; expect(rewardOf(g.case)[1]).toBe(-2); g.case.outcome = 'sent'; expect(rewardOf(g.case)[1]).toBe(-1);
     const h = new Game(seeded(3)); h.s.guild = true; h.case.inspector = true; brew(h, REMEDY[h.case.cause]); h.give(); expect(h.s.bill!.guild).toBe(0); expect(h.s.freeUntil).toBe(7); expect(letter(h.s.cases[0])).toContain('inspector');

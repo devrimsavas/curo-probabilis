@@ -3,7 +3,7 @@ import { BOOK_IDS, CANDLES, DUES, FROM, TERM, feeOf, ITEMS, LIBRARY, PRICE, QUES
 import { CAUSAE, HOW } from './library';
 import { finalPage, palacePage, stonePage, tally as points, wheelPage } from './ending';
 import { score } from './score';
-import { ICON as SIGNAL, NEWS, view } from './events';
+import { ICON as SIGNAL, NEWS, STALL, STALLS, view } from './events';
 import { CLUE } from './wheel';
 import { ASK, BANISHED, ITEM, POT, WARNING, voice } from './texts';
 import { tableName } from './table';
@@ -55,6 +55,7 @@ export function spread(g: Game, note: string, saved: boolean, music: boolean, pi
     case 'stone': return stonePage();
     case 'palace': return palacePage(note);
     case 'final': return finalPage(g);
+    case 'fair': return fair(g);
   }
 }
 
@@ -225,6 +226,14 @@ function morning(g: Game): Spread {
     left: `${head('Morning', 'the raven has been through the streets', 52)}${img('morning', n > 4 ? 118 : n > 3 ? 170 : n > 2 ? (g.s.omen ? 220 : 290) : g.s.omen ? 290 : 380, 'A raven on the window sill with a sealed letter, the sun behind the towers', 'who')}${g.letters().map(c => `<div class="q news"><b class="mark">${({ cured: '✚', weak: '◐', dry: '◐', wrong: '✕', mud: '✕', sent: '–' })[c.outcome!]}</b><p>${letter(c)} ${gold(c)}</p></div>`).join('')}<p class="sub"><i>You are ${g.rank}.</i>${f <= BANISHED + 2 && f > BANISHED ? `<br><b class="red">${f <= BANISHED + 1 ? WARNING.worse : WARNING.warn}</b> <i>At ${('' + BANISHED).replace('-', '−')} they will drive you out.</i>` : ''}</p>${g.s.omen && !g.banished ? `<div class="gossip">${SIGNAL[g.s.omen]}<p><b class="red">${NEWS[g.s.omen].title}</b>${g.gossip}</p></div>` : ''}`,
     right: g.banished ? `${head('Voices at the Door', 'a great many of them')}<div class="rule"></div><p class="dare">There are torches in the street, and somebody has brought a ladder. The raven is packed already.</p><p class="dare">You take the purse, the bird’s perch, and one book. There is no time to choose which.</p><div class="two one">${ribbon('By the Back Door', 'evening', 'red', true)}</div>`
       : `${head('The Market', g.shut ? 'nine hundred geese, and nobody who sells anything' : `you carry ${g.s.gold} gold${g.s.omen ? '. there is news: ' + NEWS[g.s.omen].title.toLowerCase() : ''}`)}${toll(g)}<div class="rule"></div>${ITEMS.map(k => `<button class="buy" data-act="buy:${k}" ${g.shut || g.s.gold < g.price(k) ? 'disabled' : ''}>${sign(k, 44)}<span>${ITEM[k].name}</span>${g.s.stock[k] ? tally(g.s.stock[k]) : '<i>none left</i>'}<em>${g.price(k) > PRICE[k] ? '▲ ' : g.price(k) < PRICE[k] ? '▼ ' : ''}${g.price(k)} gold</em>${rule()}</button>`).join('')}${stall}<div class="two one">${ribbon(judged ? 'Hear the City' : 'Let Evening Come', 'evening', judged ? 'red' : 'blue')}</div>` };
+}
+
+/** On the way home, once in a while. */
+function fair(g: Game): Spread {
+  const been = g.s.stalls ?? [];
+  return { hud: true,
+    left: `${head('The Fair', 'before the walls, for one evening', 56)}${img('fair', 560, 'Tents and lanterns at night, a drummer, two dancers, Walpurga behind her beer, and a man swallowing a green eel', 'who')}<p class="smell">It smells of wine, wet dog, and honey.</p>`,
+    right: `${head('On the Way Home', 'your patients can wait. they are here, too', 48)}<div class="rule"></div>${STALLS.map(k => { const s = STALL[k], used = been.includes(k); return `<button class="booth" data-act="visit:${k}" ${used || g.s.gold < s.price ? 'disabled' : ''}><span><b>${s.title}</b><i>${used ? 'You have been there.' : s.say}</i></span><em>${s.price} gold</em>${rule()}</button>`; }).join('')}<p class="dare heard" aria-live="polite">${g.s.heard ?? 'The drummer knows one song. He is very sure of it.'}</p><div class="two one">${ribbon('Go Home', 'home', 'blue')}</div>` };
 }
 
 const ways = (n: number, all: number) => (n === all ? 'Not one of them is ill. The barber has asked who taught you.' : n >= all * .75 ? 'The others have moved to another parish, some of them on foot.' : n >= all * .4 ? 'The others tell it differently.' : 'Most of them cross the street when they see the beak.');

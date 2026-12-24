@@ -4,12 +4,13 @@ import './style.css';
 import { feeOf, Game, LIBRARY, type BookId, type Item, type Question, type State, type View } from './game';
 import { bookView, broth, finger, lessonNote, pausePage, sides, spread, table } from './pages';
 import { Sound, type Place, type Tune } from './sound';
-import { PEOPLE } from './texts';
+import { ITEM, PEOPLE } from './texts';
 import { lesson } from './teach';
 import { ABOVE, wheelPage } from './ending';
 import { score } from './score';
 import { corner, MIDDLE, ROAD } from './wheel';
-import { CHAPTERS, CITIES, guidePage, letterPage, tell } from './guide';
+import type { Stall } from './events';
+import { CHAPTERS, CITIES, guidePage, letterPage, PLAIN, tell } from './guide';
 import { stopTurn, turnLeaf } from './turn';
 import { lay, nextTable, TABLES } from './table';
 
@@ -47,7 +48,7 @@ function fit() {
 
 const NAV: [string, View[], string][] = [['go:door', ['door'], 'the patient'], ['go:books', ['books', 'cases', 'man', 'liber', 'causae', 'wheel'], 'the books'], ['go:pot', ['pot', 'bottle'], 'the cauldron']];
 /** The order of the leaves: later views lie further on in the book. */
-const LEAVES: View[] = ['title', 'about', 'door', 'books', 'cases', 'man', 'wheel', 'liber', 'causae', 'pot', 'bottle', 'morning', 'report', 'banished', 'stone', 'palace', 'final'];
+const LEAVES: View[] = ['title', 'about', 'fair', 'door', 'books', 'cases', 'man', 'wheel', 'liber', 'causae', 'pot', 'bottle', 'morning', 'report', 'banished', 'stone', 'palace', 'final'];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** `turn`: 1 on, -1 back, 'leaf' by the order of the views, 0 at once. */
@@ -63,7 +64,7 @@ function draw(turn: 0 | 1 | -1 | 'leaf' = 0) {
     : `<div class="book ${v === 'wheel' || v === 'stone' ? 'at-' + v : v} side-${side}"><section class="page l">${p.left}</section><section class="page r">${p.right}</section>${nav}${hud}<button class="leaf" data-act="leaf">${side === 'l' || !last ? 'turn the page' : 'turn back'}</button></div>`)
     + (front ? '' : `<aside class="have" ${waiting ? 'inert' : ''}>${m.left}</aside><aside class="menu" ${waiting ? 'inert' : ''}>${m.right}</aside>`) + (waiting ? pausePage(sound.music, sound.effects) : '');
   teach();
-  const tune: Tune = v === 'pot' || v === 'bottle' ? 'cauldron-dance' : ['door', 'man', 'liber', 'causae', 'guide', 'letter', 'wheel', 'stone'].includes(v) ? 'candle-hours' : 'the-beaked-doctor';
+  const tune: Tune = v === 'pot' || v === 'bottle' || v === 'fair' ? 'cauldron-dance' : ['door', 'man', 'liber', 'causae', 'guide', 'letter', 'wheel', 'stone'].includes(v) ? 'candle-hours' : 'the-beaked-doctor';
   const place: Place = v === 'pot' ? 'fire' : '';
   sound.scene(tune, place, waiting);
 
@@ -134,6 +135,8 @@ function act(a: string) {
     case 'ask': if (game.ask(x as Question)) sound.play('note-salt', .35); break;
     case 'heart': if (game.learned) { game.s.called = true; go('wheel'); return; } note = game.touchHeart(); sound.play('note-willow', .4); side = 'r'; break;
     case 'note': game.s.open = x as BookId; go('causae'); if (upright()) { side = 'r'; draw(); } return;
+    case 'visit': { const was = game.s.gold; if (game.visit(x as Stall, c => PLAIN[c], i => ITEM[i].name)) { side = 'r'; draw(); save(); coins(was - game.s.gold, touched, false); sound.play(x === 'eel' ? 'charm' : 'ring', .5, .4); } return; }
+    case 'home': side = 'l'; game.s.view = 'door'; draw('leaf'); save(); evening(); return;
     case 'called': game.s.called = true; sound.play('charm'); break;
     case 'lead': lead(x as BookId | 'home'); return;
     case 'palace': game.s.view = 'palace'; note = ''; side = 'l'; sound.play('page'); draw(1); save(); return;
@@ -207,5 +210,5 @@ stage.addEventListener('load', point, true);   // a late picture moves the page 
 addEventListener('resize', () => { fit(); draw(); });
 lay(); fit(); draw();
 // the pictures of the next pages, fetched ahead
-for (const n of ['page-l', 'page-r', 'city', 'man', 'emblem', 'emblem-b', 'emblem-c', 'emblem-d', 'emblem-e', 'emblem-f', 'emblem-g', 'king', 'royal', 'pot', 'bottle', 'morning', 'banished', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
+for (const n of ['page-l', 'page-r', 'city', 'man', 'emblem', 'emblem-b', 'emblem-c', 'emblem-d', 'emblem-e', 'emblem-f', 'emblem-g', 'king', 'royal', 'fair', 'pot', 'bottle', 'morning', 'banished', ...['honey', 'snow', 'willow', 'vinegar', 'garlic', 'pepper', 'thyme', 'salt'].map(k => 'jar-' + k)]) new Image().src = `./art/${n}.webp`;
 setTimeout(() => { for (const n of [...PEOPLE.map(p => 'who-' + p.id), ...TABLES.map(t => 'table-' + t[0]), 'wheel-l-gold', 'wheel-r-gold']) new Image().src = `./art/${n}.webp`; }, 4000);

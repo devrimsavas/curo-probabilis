@@ -23,6 +23,14 @@ export const NEWS: Record<NewsId, News> = {
   moon: { title: 'A Full Moon', say: 'The dogs know it already. Tonight people will see things, and say things. <b>Believe the answers, not the laments.</b>', tonight: 'under a full moon', pool: ['moon', 'fright', 'venus', 'lie'] },
   raven: { title: 'The Raven Has Been Out', say: '', tonight: '' },
 };
+/** The stalls of the fair: each may be visited once, on the way home. */
+export const STALLS = ['cards', 'jar', 'eel'] as const;
+export type Stall = (typeof STALLS)[number];
+export const STALL: Record<Stall, { title: string; say: string; price: number }> = {
+  cards: { title: 'The Fortune Teller', say: 'She knows who will knock first, and why.', price: 2 },
+  jar: { title: 'The Lucky Jar', say: 'Three measures of something. He will not say of what.', price: 2 },
+  eel: { title: 'The Man Who Swallows Eels', say: 'One gold, and please stand back.', price: 1 },
+};
 /** What the raven has found. */
 export interface Gift { gold: number; buttons: number }
 export const gift = (g: Gift): string => (g.gold === 12 ? 'He has brought a ring. It is worth <b>twelve gold,</b> and somebody is looking for it under a bed.' : g.gold ? `There are <b>${g.gold} gold</b> on the window sill. He looks at the ceiling, and whistles.`

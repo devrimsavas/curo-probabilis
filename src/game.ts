@@ -1,12 +1,12 @@
 import { AGAIN, ANSWERS, BANISHED, CLUES, HEART, LAMENT, LETTER, PART, PEOPLE, RANK, SECOND, voice, type HeadCause, type Person } from './texts';
 import { BOOK_IDS, CAUSES, ITEMS, LIBRARY, PAIRS, REMEDY, bookOf, both, type BookId, type Cause, type Item, type Pot } from './library';
 import { ROAD } from './wheel';
-import { gift, INSPECTED, NEWS, NEWS_EVERY, NEWS_FROM, NEWS_IDS, type Gift, type NewsId } from './events';
+import { gift, INSPECTED, NEWS, NEWS_EVERY, NEWS_FROM, NEWS_IDS, STALL, type Gift, type Stall, type NewsId } from './events';
 export { BOOK_IDS, CAUSES, ITEMS, LIBRARY, PAIRS, REMEDY, bookOf, both, type BookId, type Cause, type Item, type Pot } from './library';
 
 export const QUESTIONS = ['drink', 'sleep', 'look', 'quarrel'] as const;
 export type Question = (typeof QUESTIONS)[number];
-export type View = 'title' | 'about' | 'door' | 'books' | 'cases' | 'man' | 'liber' | 'causae' | 'pot' | 'bottle' | 'morning' | 'report' | 'banished' | 'wheel' | 'stone' | 'palace' | 'final';
+export type View = 'title' | 'about' | 'door' | 'books' | 'cases' | 'man' | 'liber' | 'causae' | 'pot' | 'bottle' | 'morning' | 'report' | 'banished' | 'wheel' | 'stone' | 'palace' | 'final' | 'fair';
 export type Outcome = 'cured' | 'weak' | 'dry' | 'wrong' | 'mud' | 'sent';
 
 export const PRICE: Record<Item, number> = { honey: 2, snow: 1, willow: 1, vinegar: 1, garlic: 1, pepper: 2, thyme: 1, salt: 1 };
@@ -53,6 +53,8 @@ export interface State {
   heart: number; spent: number;
   /** News of this morning, for the coming evening; and what is happening tonight, or happened last night. */
   omen?: NewsId; event?: NewsId; newsAt?: number; gift?: Gift; buttons?: number; freeUntil?: number;
+  /** Stalls visited tonight, and what was said at the last one. */
+  stalls?: Stall[]; heard?: string;
   /** The wheel: the road of the stone so far, how often it went wrong, the red notes already read, and whether he has called me to it. */
   path?: BookId[]; wrong?: number; told?: BookId[]; called?: boolean; stone?: boolean;
   /** The best score before this game ended. */
@@ -251,7 +253,16 @@ export class Game {
     if (this.s.view === 'morning' && (this.s.day + 1) % TERM === 0) { this.s.view = 'report'; return; }
     if (this.s.view === 'report') this.s.term = this.s.to;
     this.s.event = this.s.omen === 'raven' ? undefined : this.s.omen; this.s.omen = this.s.gift = undefined;
-    this.s.day++; this.gather(); this.s.view = 'door';
+    this.s.day++; this.gather(); this.s.view = this.s.event === 'fair' ? 'fair' : 'door'; this.s.stalls = this.s.heard = undefined;
+  }
+  /** A stall at the fair. The cards are always true. */
+  visit(k: Stall, plain: (c: Cause) => string, name: (i: Item) => string) {
+    const s = this.s, been = (s.stalls ??= []); if (s.view !== 'fair' || been.includes(k) || !this.pay(STALL[k].price)) return false;
+    been.push(k); const c = s.cases[s.from];
+    if (k === 'cards') s.heard = `“Tonight ${personOf(c).name} will knock first. I see <b class="red">${plain(c.cause)}</b>${c.twin ? `, and <b class="red">${plain(c.twin)}</b>` : ''}. Whatever you hear at the door, I see ${c.twin ? 'both of them' : 'it'}.”`;
+    else if (k === 'jar') { const i = ITEMS[Math.floor(this.rnd() * ITEMS.length)]; s.stock[i] += 3; s.heard = `You open it under the lantern. It is <b class="red">${name(i)},</b> three measures. The man says that he is as surprised as you are.`; }
+    else { s.fame++; s.heard = 'The eel goes down. The man bows. Then both of them wave. You laugh, and people see you laugh. <b class="red">Your good name grows by one.</b>'; }
+    return true;
   }
   /** The callers since the last judgement. */
   term() { return this.s.cases.slice(this.s.term ?? 0, this.s.to).filter(c => c.outcome); }
