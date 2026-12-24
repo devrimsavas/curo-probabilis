@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BOOK_IDS, CAUSES, FROM, RICH_NAME, TERM, callers, Game, ITEMS, LIBRARY, PRICE, QUESTIONS, REMEDY, judge, letter, personOf, type Item, type Pot, type State } from '../src/game';
+import { BOOK_IDS, CAUSES, FROM, RICH_NAME, TERM, callers, dues, Game, ITEMS, LIBRARY, PRICE, QUESTIONS, REMEDY, judge, letter, personOf, type Item, type Pot, type State } from '../src/game';
+import { lesson } from '../src/teach';
 import { ANSWERS, CLUES, LAMENT, LETTER, PEOPLE } from '../src/texts';
 import SIGNS from '../src/signs.json';
 
@@ -111,6 +112,29 @@ describe('a shop that never closes', () => {
   it('lets a game that had ended go on', () => {
     const o = play(3); const { from: _a, to: _b, term: _c, ...old } = o.s; const g = new Game(seeded(8), { ...old, view: 'end' } as unknown as State);
     expect(g.s.view).toBe('report'); expect(g.term()).toHaveLength(22); g.evening(); expect(g.s.day).toBe(TERM); expect(g.s.view).toBe('door'); expect(g.case.outcome).toBeUndefined();
+  });
+});
+
+describe('the night', () => {
+  it('costs nothing at first, then rent, dues of the guild, and a share of idle gold', () => {
+    expect(dues(1, 50, 0, 1, false)).toMatchObject({ rent: 0, guild: 0, tax: 2 }); expect(dues(2, 9, 0, 1, false)).toEqual({ rent: 1, guild: 0, tax: 0, short: 0 });
+    expect(dues(12, 100, 12, 3, false)).toEqual({ rent: 2, guild: 3, tax: 8, short: 0 }); expect(dues(400, 5, 0, 1, true)).toEqual({ rent: 8, guild: 1, tax: 0, short: 4 });
+  });
+  it('is chalked on the door when unpaid, and told in the street the third time', () => {
+    const g = new Game(seeded(6)); const fame: number[] = [];
+    while (g.s.day < 5) { if (g.s.view === 'morning') { fame.push(g.s.fame); expect(g.s.gold).toBe(0); g.evening(); } else { g.s.gold = 0; g.send(); } }
+    expect(fame).toEqual([0, 0, 0, 0, -1]); expect(g.s.chalk).toBe(0);
+  });
+  it('keeps a rich doctor from drowning in gold', () => { for (let n = 1; n < 30; n++) expect(play(n, 40).s.gold).toBeLessThan(190); });
+});
+
+describe('the first lesson', () => {
+  it('leads from the door to the morning without naming the cause', () => {
+    const g = new Game(seeded(2)); const said: string[] = [], hear = (pick = 'index') => { const l = lesson(g, pick)!; said.push(l.say); return l.at; };
+    expect(hear()).toContain('.ask'); g.ask('drink'); expect(hear()).toContain('go:books'); g.s.view = 'books'; expect(hear()).toContain('pick:A'); expect(hear('A')).toContain('open:A');
+    g.s.view = 'liber'; expect(hear()).toContain('causae'); g.s.view = 'causae'; expect(hear()).toContain('go:pot'); g.s.view = 'pot'; expect(hear()).toContain('jar'); g.add('salt'); expect(hear()).toBeUndefined(); g.pour();
+    brew(g, REMEDY[g.case.cause]); expect(hear()).toContain('go:bottle'); g.s.view = 'bottle'; expect(hear()).toContain('give'); g.give(); expect(hear()).toContain('evening'); g.evening(); expect(hear()).toBeUndefined();
+    g.ask('look'); expect(lesson(g, 'A')).toBeUndefined(); for (const t of said) expect(t).not.toMatch(/bile|wine|phlegm|love|river/i);
   });
 });
 

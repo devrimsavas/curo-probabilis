@@ -1,5 +1,5 @@
 import SIGNS from './signs.json';
-import { BOOK_IDS, CANDLES, FROM, TERM, feeOf, ITEMS, LIBRARY, PRICE, QUESTIONS, REMEDY, POT_MAX, letter, personOf, remedyIn, sum, type BookId, type Case, type Game, type Item, type Outcome, type Pot, type View } from './game';
+import { BOOK_IDS, CANDLES, DUES, FROM, TERM, feeOf, ITEMS, LIBRARY, PRICE, QUESTIONS, REMEDY, POT_MAX, letter, personOf, remedyIn, sum, type BookId, type Case, type Game, type Item, type Outcome, type Pot, type View } from './game';
 import { CAUSAE, HOW } from './library';
 import { ASK, BANISHED, ITEM, POT, WARNING, voice } from './texts';
 import { tableName } from './table';
@@ -26,7 +26,7 @@ export function ribbon(t: string, act: string, c: 'red' | 'blue', flip = false, 
 }
 const candle = (on: boolean) => `<svg class="candle" viewBox="0 0 30 62" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" aria-hidden="true">${on ? `<path class="flame" d="M15 24C6 17 11 10 15 2C19 10 24 17 15 24Z" fill="${RED}"/>` : '<path d="M15 24q-5-6 0-11t0-10" fill="none" stroke-width="2.5"/>'}<path d="M7 ${on ? 26 : 36}H23V56H7Z" fill="${PAP}"/><path d="M2 56H28" stroke-width="5"/></svg>`;
 const tally = (n: number) => { let s = '', x = 0; for (let q = 0; q < n; q++) { if (q % 5 === 4) { s += `<path d="M${x - 30} 14L${x - 2} 3"/>`; x += 6; } else { s += `<path d="M${x} 1L${x - 1} 16"/>`; x += 7; } } return `<svg class="tally" viewBox="-4 0 ${Math.max(x, 8) + 4} 18" height="18" aria-label="${n} left"><g fill="none" stroke="#14275f" stroke-width="3">${s}</g></svg>`; };
-const img = (n: string, w: number, alt: string, c = '') => `<img class="${c}" src="./art/${n}.webp" style="width:${w}px" alt="${alt}" draggable="false">`;
+const img = (n: string, w: number, alt: string, c = '') => `<img class="${c}" src="./art/${n}.webp" style="width:${w}px${n.startsWith('who-') ? ';aspect-ratio:845/941' : n.startsWith('jar-') ? ';aspect-ratio:316/280' : ''}" alt="${alt}" draggable="false">`;
 const head = (t: string, sub: string, size = 50) => `<h1 style="font-size:${size}px">${t}</h1><h2>${sub}</h2>`;
 const list = (p: Pot) => ITEMS.filter(k => p[k]).map(k => `${ITEM[k].name} ${WORDS[p[k]!]}`).join(', ');
 
@@ -53,7 +53,7 @@ export function spread(g: Game, note: string, saved: boolean, music: boolean, pi
 function title(about: boolean, saved: boolean, music: boolean): Spread {
   const small = `<div class="small"><button data-act="music"><b class="red">¶</b> Music ${music ? 'on' : 'off'}</button><button data-act="table"><b class="red">¶</b> ${tableName()}</button><button data-act="${about ? 'title' : 'about'}"><b class="red">¶</b> ${about ? 'Back' : 'About'}</button></div>`;
   const menu = about
-    ? `<div class="about"><p>The sick come at night. Hear them, ask them, and look into a very old book. Then brew, and decide whether you dare to give it.</p><p>In the morning the raven tells you how it went.</p><p><i>For gold, and for good.</i></p><p class="fine">A game by Devrim Savas Yilmaz. The shop never closes, unless the city closes it. Music played on recordings from the free VCSL and VSCO&nbsp;2 libraries. Nothing in this book is medicine.</p></div>${small}`
+    ? `<div class="about"><p>The sick come at night. Hear them, ask them, and look into a very old book. Then brew, and decide whether you dare to give it.</p><p>In the morning the raven tells you how it went.</p><p><i>For gold, and for good.</i></p><p><button class="again" data-act="teach"><b class="red">¶</b> Teach me the first evening again</button></p><p class="fine">A game by Devrim Savas Yilmaz. The shop never closes, unless the city closes it. Music played on recordings from the free VCSL and VSCO&nbsp;2 libraries. Nothing in this book is medicine.</p></div>${small}`
     : `<p class="sub"><i>sive Ars Curandi, plus minus</i><br>being the practice of a beaked doctor, his cauldron, and his raven</p><div class="stack">${ribbon('Open the Shop', 'new', 'red', true)}${ribbon('Return to It', 'resume', 'blue', false, !saved)}</div>${small}<div class="hand quote">he cured me, I think</div>`;
   return { left: '', right: '', wide: `${img('title', 914, 'A beaked doctor offers a bottle to a man with a bandaged head, who holds out a gold coin', 'mini')}
 <div class="tmenu"><h1 class="name"><span class="red">Curo</span> <br><span class="blue">Probabilis</span></h1><svg class="orn" viewBox="0 0 462 44" fill="none" stroke="${INK}" stroke-width="4" aria-hidden="true"><path d="M40 22Q136 8 200 22M262 22Q330 36 422 22"/><circle cx="231" cy="22" r="19"/><path d="M231 3L247 32H215Z" fill="${GOLD}"/></svg>${menu}</div>` };
@@ -192,6 +192,14 @@ function bottle(g: Game): Spread {
 <div class="two">${ribbon('Give It', 'give', 'blue')}${ribbon('Pour It Away', 'pourback', 'red', true)}</div><button class="ask" data-act="send"><b class="red">¶</b><span>“I do not know. Go to the barber.”</span>${rule()}</button>` };
 }
 
+/** The night's bill, in one breath. */
+function toll(g: Game) {
+  const b = g.s.bill; if (!b || !(b.rent + b.guild + b.tax)) return '';
+  const parts = [b.rent && `rent ${b.rent}`, b.tax && `the lord’s share ${b.tax}`, b.guild && `the guild ${b.guild}`].filter(Boolean).join(', ');
+  const word = b.short === -1 ? '<b class="red">Three chalk marks. The whole street knows you do not pay.</b>' : b.short ? `<b class="red">It was not enough. Chalk mark ${WORDS[g.s.chalk ?? 1]} of ${WORDS[DUES.chalk]} on your door.</b>` : g.s.day === DUES.rentFrom ? '<i>The lord’s man has found the door. He will come every night.</i>' : '';
+  return `<p class="toll"><svg viewBox="0 0 40 40" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M4 32L2 12L12 20L20 6L28 20L38 12L36 32Z" fill="${GOLD}"/><path d="M4 37H36" stroke-width="5"/></svg><span>Paid in the night: ${parts}. ${word}</span></p>`;
+}
+
 function morning(g: Game): Spread {
   const gold = (c: Case) => (c.gold ? `<em>${c.gold > 0 ? '+' : '−'}${Math.abs(c.gold)} gold</em>` : '');
   const n = g.letters().length, f = g.s.fame, judged = (g.s.day + 1) % TERM === 0;
@@ -201,7 +209,7 @@ function morning(g: Game): Spread {
   return { hud: true,
     left: `${head('Morning', 'the raven has been through the streets', 52)}${img('morning', n > 3 ? 200 : n > 2 ? 290 : 380, 'A raven on the window sill with a sealed letter, the sun behind the towers', 'who')}${g.letters().map(c => `<div class="q news"><b class="mark">${({ cured: '✚', weak: '◐', dry: '◐', wrong: '✕', mud: '✕', sent: '–' })[c.outcome!]}</b><p>${letter(c)} ${gold(c)}</p></div>`).join('')}<p class="sub"><i>You are ${g.rank}.</i>${f <= BANISHED + 2 && f > BANISHED ? `<br><b class="red">${f <= BANISHED + 1 ? WARNING.worse : WARNING.warn}</b> <i>At ${('' + BANISHED).replace('-', '−')} they will drive you out.</i>` : ''}</p>`,
     right: g.banished ? `${head('Voices at the Door', 'a great many of them')}<div class="rule"></div><p class="dare">There are torches in the street, and somebody has brought a ladder. The raven is packed already.</p><p class="dare">You take the purse, the bird’s perch, and one book. There is no time to choose which.</p><div class="two one">${ribbon('By the Back Door', 'evening', 'red', true)}</div>`
-      : `${head('The Market', `you carry ${g.s.gold} gold`)}<div class="rule"></div>${ITEMS.map(k => `<button class="buy" data-act="buy:${k}" ${g.s.gold < PRICE[k] ? 'disabled' : ''}>${sign(k, 44)}<span>${ITEM[k].name}</span>${g.s.stock[k] ? tally(g.s.stock[k]) : '<i>none left</i>'}<em>${PRICE[k]} gold</em>${rule()}</button>`).join('')}${stall}<div class="two one">${ribbon(judged ? 'Hear the City' : 'Let Evening Come', 'evening', judged ? 'red' : 'blue')}</div>` };
+      : `${head('The Market', `you carry ${g.s.gold} gold`)}${toll(g)}<div class="rule"></div>${ITEMS.map(k => `<button class="buy" data-act="buy:${k}" ${g.s.gold < PRICE[k] ? 'disabled' : ''}>${sign(k, 44)}<span>${ITEM[k].name}</span>${g.s.stock[k] ? tally(g.s.stock[k]) : '<i>none left</i>'}<em>${PRICE[k]} gold</em>${rule()}</button>`).join('')}${stall}<div class="two one">${ribbon(judged ? 'Hear the City' : 'Let Evening Come', 'evening', judged ? 'red' : 'blue')}</div>` };
 }
 
 const ways = (n: number, all: number) => (n === all ? 'Not one of them is ill. The barber has asked who taught you.' : n >= all * .75 ? 'The others have moved to another parish, some of them on foot.' : n >= all * .4 ? 'The others tell it differently.' : 'Most of them cross the street when they see the beak.');
@@ -252,4 +260,7 @@ export function sides(g: Game, music: boolean, effects: boolean) {
 }
 /** The game waits. The same menu for every screen, small ones too. */
 export const pausePage = (music: boolean, effects: boolean) => `<div class="veil"><div class="wait" role="dialog" aria-label="Pause"><h1>The Candle Waits</h1><h2>nobody grows sicker meanwhile</h2><div class="pair">${scroll(music ? 'Music on' : 'Music off', 'music', 'music', 'blue', !music)}${scroll(effects ? 'Sounds on' : 'Sounds off', 'effects', 'effects', 'blue', !effects)}</div><div class="pair mid">${scroll(tableName(), 'table', 'table', 'blue')}</div><div class="two">${ribbon('Go On', 'pause', 'blue')}${ribbon('To the Menu', 'menu', 'red', true)}</div></div></div>`;
+/** The red hand of the man before you, and his finger. */
+export const lessonNote = (say: string) => `<div class="lesson"><div class="hand">${say}</div><button data-act="taught"><b class="red">¶</b> I know all this</button></div>`;
+export const finger = `<svg class="finger" viewBox="0 0 130 64" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M4 12L34 8V58L4 54Z" fill="${RED}"/><path d="M34 6L46 8V58L34 60Z" fill="${GOLD}"/><path d="M46 14C58 6 72 8 80 14H122Q128 20 122 26H88C96 26 96 36 88 37C94 38 93 47 85 47C89 50 86 57 78 57C66 58 56 57 46 54Z" fill="#f0c492"/><path d="M88 26H70M88 37H72M85 47H72M62 14Q70 20 80 18" stroke-width="3"/><path d="M4 22H34M4 44H34" stroke="${GOLD}" stroke-width="3"/></svg>`;
 export const table = `<div class="wheel wl"></div><div class="wheel wr"></div><i class="frame"></i><img class="mandrake" src="./art/mandrake.webp" alt="" draggable="false"><img class="hourglass" src="./art/hourglass.webp" alt="" draggable="false"><div class="hand pull">do not pull</div><div class="hand first">pay first</div>`;

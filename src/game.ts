@@ -12,6 +12,13 @@ export const FEE = 4, POT_MAX = 10, CANDLES = 3;
 const FIRST = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
 /** How many knock: slowly more, and more again for a doctor with a name. The shop itself never closes. */
 export const callers = (day: number, fame: number) => FIRST[day] ?? (fame >= 20 ? 4 : 3);
+/** What the night costs. The lord takes rent, and a share of what lies idle; the guild takes its dues once a doctor has a name. */
+export const DUES = { rentFrom: 2, rentMax: 8, guildName: 12, spared: 30, share: 8, chalk: 3 };
+export interface Bill { rent: number; guild: number; tax: number; short: number }
+export function dues(day: number, gold: number, fame: number, books: number, member: boolean): Bill {
+  const rent = day < DUES.rentFrom ? 0 : Math.min(DUES.rentMax, 1 + Math.floor(day / 10)), guild = member || fame >= DUES.guildName ? books : 0, left = gold - rent - guild;
+  return { rent, guild, tax: Math.floor(Math.max(0, left - DUES.spared) / DUES.share), short: Math.max(0, -left) };
+}
 /** The city passes judgement after every ten evenings. */
 export const TERM = 10;
 /** When new things begin: misleading asides and the aged; pains of a book you do not own; laments that lie. */
@@ -38,6 +45,8 @@ export interface State {
   /** The first case after the last judgement of the city. */
   term?: number;
   heart: number; spent: number;
+  /** What was paid last night, whether the guild has my name, and the chalk marks of the lord's man on my door. */
+  bill?: Bill; guild?: boolean; chalk?: number;
   books: BookId[]; open: BookId; fresh?: BookId;
   /** Shuffled bags: nothing is drawn twice before everything was drawn once. */
   bags: Record<string, string[]>;
@@ -161,7 +170,15 @@ export class Game {
       const [g, f] = rewardOf(c), before = this.s.gold;
       this.s.gold = Math.max(0, before + g); c.gold = this.s.gold - before; this.s.fame += f;
     }
+    this.night();
     this.s.view = 'morning';
+  }
+  /** The lord's man comes before the sun. Three nights unpaid, and he tells the whole street. */
+  private night() {
+    const s = this.s, b = s.bill = dues(s.day, s.gold, s.fame, s.books.length, !!s.guild);
+    if (b.guild) s.guild = true;
+    s.gold = Math.max(0, s.gold - b.rent - b.guild - b.tax);
+    if (b.short) { s.chalk = (s.chalk ?? 0) + 1; if (s.chalk >= DUES.chalk) { s.fame--; s.chalk = 0; b.short = -1; } }
   }
   letters() { return this.s.cases.slice(this.s.from, this.s.to); }
   get banished() { return this.s.fame <= BANISHED; }
