@@ -14,6 +14,7 @@ import { CHAPTERS, CITIES, guidePage, letterPage, PLAIN, tell } from './guide';
 import { strongest } from './puppet';
 import { stopTurn, turnLeaf } from './turn';
 import { lay, nextTable, TABLES } from './table';
+import { hideSlip } from './lens';
 
 const KEY = 'curo-save', stage = document.getElementById('stage')!, desk = document.getElementById('desk')!, sound = new Sound();
 desk.innerHTML = table;
@@ -56,7 +57,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 let talk = 0, mood: '' | 'no' | 'yes' = '', spoken = '';
 /** `turn`: 1 on, -1 back, 'leaf' by the order of the views, 0 at once. */
 function draw(turn: 0 | 1 | -1 | 'leaf' = 0) {
-  const old = stage.querySelector<HTMLElement>('.book'); stopTurn();
+  const old = stage.querySelector<HTMLElement>('.book'); stopTurn(); hideSlip();
   if (game.s.view === 'door' && !front && guide === null) { const now = `${game.s.day}.${game.s.turn}`; if (now !== spoken) { spoken = now; talk = 9; } }
   const real = game.s.view; if (front && front !== 'letter') game.s.view = front;
   const p = guide !== null ? guidePage(game, guide) : front === 'letter' ? letterPage(game) : spread(game, note, !!load(), sound.music, pick, best() && `${best()!.total}, ${best()!.title}`, talk, mood), v = guide !== null ? 'guide' : front === 'letter' ? 'letter' : game.s.view; game.s.view = real;
